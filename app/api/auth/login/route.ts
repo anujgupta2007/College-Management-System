@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
@@ -43,11 +44,19 @@ export async function POST(req: Request) {
       expiresIn: "30d",
     });
 
+ const cookieStore = await cookies();
+    cookieStore.set("token", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      maxAge: 30 * 24 * 60 * 60, // 30 days
+      path: "/",
+    });
+
     return NextResponse.json(
       {
         message: "Login successful",
         success: true,
-        token,
         email: user.email,
         name: user.name,
         role: user.role,

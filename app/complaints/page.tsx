@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
-import { useComplaintStore, ComplaintStatus } from "@/store/complaintStore";
-import { useAuthStore } from "@/store/authStore";
+import { useComplaint, ComplaintStatus } from "@/context/ComplaintContext";
+import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
 import Button from "@/components/ui/Button";
 
@@ -15,17 +15,19 @@ const statusColors: Record<ComplaintStatus, string> = {
 };
 
 export default function ComplaintsPage() {
-  const { complaints, updateStatus, deleteComplaint } = useComplaintStore();
-  const { role, isLoggedIn, user } = useAuthStore();
+  const { complaints, updateStatus, deleteComplaint } = useComplaint();
+  const { role, isLoggedIn, user, authLoading } = useAuth();
   const router = useRouter();
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    if (!isLoggedIn) {
+    setMounted(true);
+    if (!authLoading && !isLoggedIn) {
       router.push("/login");
     }
-  }, [isLoggedIn, router]);
+  }, [isLoggedIn, authLoading, router]);
 
-  if (!isLoggedIn) {
+  if (authLoading || !isLoggedIn) {
     return null;
   }
 
@@ -35,14 +37,14 @@ export default function ComplaintsPage() {
     : [...complaints].filter(c => c.userEmail === user).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
   return (
-    <div className="max-w-5xl mx-auto p-8 mt-10">
-      <div className="flex items-center justify-between mb-10">
+    <div className="max-w-5xl mx-auto px-4 sm:px-8 py-8 sm:py-12 mt-4 sm:mt-10">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 sm:mb-10">
         <div>
-          <h1 className="text-4xl font-black tracking-tight">{role === 'admin' ? 'Manage Complaints' : 'My Complaints'}</h1>
+          <h1 className="text-3xl sm:text-4xl font-black tracking-tight">{role === 'admin' ? 'Manage Complaints' : 'My Complaints'}</h1>
         </div>
         
         {role !== "admin" && (
-          <Button onClick={() => router.push("/create-complaint")} className="rounded-full shadow-lg shadow-blue-500/20">
+          <Button onClick={() => router.push("/create-complaint")} className="rounded-full shadow-lg shadow-blue-500/20 w-full sm:w-auto">
             + Raise Complaint
           </Button>
         )}
@@ -50,12 +52,12 @@ export default function ComplaintsPage() {
 
       <div className="grid gap-6">
         {visibleComplaints.length === 0 ? (
-          <div className="p-10 text-center text-zinc-500 bg-zinc-50 rounded-[32px] border border-zinc-200 dark:bg-zinc-900/50 dark:border-zinc-800 dark:text-zinc-400">
+          <div className="p-10 text-center text-zinc-500 bg-zinc-50 rounded-[24px] sm:rounded-[32px] border border-zinc-200 dark:bg-zinc-900/50 dark:border-zinc-800 dark:text-zinc-400">
             No complaints found.
           </div>
         ) : (
           visibleComplaints.map((complaint) => (
-            <div key={complaint.id} className="p-8 bg-white border border-zinc-200 rounded-[32px] transition-all hover:shadow-xl hover:shadow-zinc-200/50 dark:bg-zinc-950 dark:border-zinc-800 dark:hover:shadow-none dark:hover:border-zinc-700">
+            <div key={complaint.id} className="p-6 sm:p-8 bg-white border border-zinc-200 rounded-[24px] sm:rounded-[32px] transition-all hover:shadow-xl hover:shadow-zinc-200/50 dark:bg-zinc-950 dark:border-zinc-800 dark:hover:shadow-none dark:hover:border-zinc-700">
               <div className="flex flex-col md:flex-row md:justify-between md:items-start mb-4 gap-4">
                 <div>
                   <h2 className="text-xl font-bold tracking-tight mb-2 text-zinc-900 dark:text-zinc-50">
@@ -68,7 +70,7 @@ export default function ComplaintsPage() {
                         <span>•</span>
                       </>
                     )}
-                    <span>{new Date(complaint.date).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
+                    <span>{mounted ? new Date(complaint.date).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : ""}</span>
                   </div>
                 </div>
                 
@@ -94,7 +96,7 @@ export default function ComplaintsPage() {
               </p>
 
               {role === "admin" && (
-                <div className="pt-4 border-t border-zinc-100 dark:border-zinc-800 flex items-center gap-4">
+                <div className="pt-4 border-t border-zinc-100 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
                   <span className="text-sm font-semibold text-zinc-500 dark:text-zinc-400">Update Status:</span>
                   <div className="flex flex-wrap gap-2">
                     {(['Pending', 'In Progress', 'Resolved', 'Rejected'] as ComplaintStatus[]).map(s => (

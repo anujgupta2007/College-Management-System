@@ -34,6 +34,7 @@ export async function GET(req: Request) {
         name: user.name,
         email: user.email,
         role: user.role,
+        department: user.role === 'teacher' ? user.department : (user.role === 'student' ? user.branch : undefined),
       },
     }, { status: 200 });
 

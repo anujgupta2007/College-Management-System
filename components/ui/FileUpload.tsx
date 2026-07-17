@@ -90,7 +90,7 @@ const FileUpload: React.FC<FileUploadProps> = ({ onFileSelect, accept = "*/*", l
             </button>
           </div>
         ) : (
-          <div className="flex flex-col items-center justify-center p-6 text-center z-10">
+          <div className="flex flex-col items-center justify-center p-6 text-center z-10 pointer-events-none">
             <div className={`p-3 rounded-full mb-3 text-zinc-400 dark:text-zinc-500 bg-white dark:bg-black shadow-sm transition-transform group-hover:scale-110 ${isDragging ? "text-blue-500 scale-110" : ""}`}>
               <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" x2="12" y1="3" y2="15"></line></svg>
             </div>

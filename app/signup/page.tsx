@@ -6,6 +6,7 @@ import Link from "next/link";
 import { z } from "zod";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
+import Select from "@/components/ui/Select";
 
 const signupSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters long"),
@@ -15,6 +16,35 @@ const signupSchema = z.object({
     message: "Please select a valid role",
   }),
 });
+
+const branchOptions = [
+  { value: "", label: "Select your branch" },
+  { value: "computer-science", label: "Computer Science Engineering" },
+  { value: "information-technology", label: "Information Technology" },
+  { value: "electronics", label: "Electronics & Communication" },
+  { value: "mechanical", label: "Mechanical Engineering" },
+  { value: "civil", label: "Civil Engineering" },
+];
+
+const designationOptions = [
+  { value: "", label: "Select your designation" },
+  { value: "assistant-professor", label: "Assistant Professor" },
+  { value: "associate-professor", label: "Associate Professor" },
+  { value: "professor", label: "Professor" },
+  { value: "lecturer", label: "Lecturer" },
+  { value: "hod", label: "Head of Department (HOD)" },
+];
+
+const departmentOptions = [
+  { value: "", label: "Select department" },
+  { value: "computer-science", label: "Computer Science" },
+  { value: "information-technology", label: "Information Technology" },
+  { value: "electronics", label: "Electronics & Communication" },
+  { value: "mechanical", label: "Mechanical Engineering" },
+  { value: "civil", label: "Civil Engineering" },
+  { value: "applied-sciences", label: "Applied Sciences & Humanities" },
+];
+
 
 const SignupPage = () => {
   const [name, setName] = useState("");
@@ -213,11 +243,11 @@ const SignupPage = () => {
                     placeholder="Ex. 2021CS101"
                     error={errors.studentId}
                   />
-                  <Input
+                  <Select
                     label="Branch / Discipline"
                     value={branch}
                     onChange={(e) => setBranch(e.target.value)}
-                    placeholder="Ex. Computer Science"
+                    options={branchOptions} 
                     error={errors.branch}
                   />
                 </div>
@@ -226,18 +256,18 @@ const SignupPage = () => {
               {/* Conditional UI for Teacher */}
               {role === "teacher" && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5 p-6 bg-purple-50/30 rounded-[32px] border border-purple-100 dark:bg-purple-900/10 dark:border-purple-900/20 animate-in fade-in zoom-in-95 duration-500">
-                  <Input
+                  <Select
                     label="Department"
                     value={department}
                     onChange={(e) => setDepartment(e.target.value)}
-                    placeholder="Ex. Mathematics"
+                   options={departmentOptions} 
                     error={errors.department}
                   />
-                  <Input
+                  <Select
                     label="Designation"
                     value={designation}
                     onChange={(e) => setDesignation(e.target.value)}
-                    placeholder="Ex. Assistant Professor"
+                   options={designationOptions}
                     error={errors.designation}
                   />
                 </div>

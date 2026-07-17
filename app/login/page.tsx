@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { z } from "zod";
-import { useAuthStore } from "@/store/authStore";
+import { useAuth } from "@/context/AuthContext";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 
@@ -20,7 +20,7 @@ const LoginPage = () => {
   const [registeredMsg, setRegisteredMsg] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   
-  const login = useAuthStore((state) => state.login);
+  const {login} = useAuth();
   const router = useRouter();
 
   useEffect(() => {
@@ -60,7 +60,7 @@ const LoginPage = () => {
       const data = await res.json();
 
       if (res.ok) {
-        login(data.email, data.role, data.token);
+        login(data.email, data.role);
         router.push("/dashboard");
       } else {
         setErrors({ general: data.message || "Invalid email or password" });
@@ -121,7 +121,7 @@ const LoginPage = () => {
                 error={errors.password}
               />
               <div className="flex justify-end pt-1">
-                <Link href="#" className="text-xs font-bold text-blue-600 hover:text-blue-700 transition-colors">
+                <Link href="/forgot-password" className="text-xs font-bold text-blue-600 hover:text-blue-700 transition-colors">
                   Forgot Password?
                 </Link>
               </div>
@@ -136,7 +136,7 @@ const LoginPage = () => {
                   </svg>
                   Authenticating...
                 </span>
-              ) : "Sign In"}
+              ) : "Log In"}
             </Button>
 
             <div className="text-center pt-6 mt-4 border-t border-zinc-100 dark:border-zinc-800">

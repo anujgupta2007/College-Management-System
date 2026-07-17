@@ -1,24 +1,26 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
-import { useEventStore } from "@/store/eventStore";
-import { useAuthStore } from "@/store/authStore";
+import { useEvent } from "@/context/EventContext";
+import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
 import Button from "@/components/ui/Button";
 
 export default function EventsPage() {
-  const { events, deleteEvent, registerForEvent, unregisterFromEvent } = useEventStore();
-  const { role, isLoggedIn, user } = useAuthStore();
+  const { events, deleteEvent, registerForEvent, unregisterFromEvent } = useEvent();
+  const { role, isLoggedIn, user, authLoading } = useAuth();
   const router = useRouter();
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    if (!isLoggedIn) {
+    setMounted(true);
+    if (!authLoading && !isLoggedIn) {
       router.push("/login");
     }
-  }, [isLoggedIn, router]);
+  }, [isLoggedIn, authLoading, router]);
 
-  if (!isLoggedIn) {
+  if (authLoading || !isLoggedIn) {
     return null;
   }
 
@@ -26,11 +28,11 @@ export default function EventsPage() {
   const sortedEvents = [...events].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 
   return (
-    <div className="max-w-6xl mx-auto p-8 mt-10">
-      <div className="flex items-center justify-between mb-10">
-        <h1 className="text-4xl font-black tracking-tight">Events</h1>
+    <div className="max-w-6xl mx-auto px-4 sm:px-8 py-8 sm:py-12 mt-4 sm:mt-10">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 sm:mb-10">
+        <h1 className="text-3xl sm:text-4xl font-black tracking-tight">Events</h1>
         {role === "admin" && (
-          <Button onClick={() => router.push("/create-event")} className="rounded-full shadow-lg shadow-blue-500/20">
+          <Button onClick={() => router.push("/create-event")} className="rounded-full shadow-lg shadow-blue-500/20 w-full sm:w-auto">
             + New Event
           </Button>
         )}
@@ -38,7 +40,7 @@ export default function EventsPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {sortedEvents.length === 0 ? (
-          <div className="lg:col-span-2 p-10 text-center text-zinc-500 bg-zinc-50 rounded-[32px] border border-zinc-200 dark:bg-zinc-900/50 dark:border-zinc-800 dark:text-zinc-400">
+          <div className="lg:col-span-2 p-10 text-center text-zinc-500 bg-zinc-50 rounded-[24px] sm:rounded-[32px] border border-zinc-200 dark:bg-zinc-900/50 dark:border-zinc-800 dark:text-zinc-400">
             No upcoming events at the moment.
           </div>
         ) : (
@@ -48,7 +50,7 @@ export default function EventsPage() {
             const isPast = eventDate.getTime() < Date.now();
             
             return (
-              <div key={event.id} className={`p-8 bg-white border border-zinc-200 rounded-[32px] transition-all relative overflow-hidden dark:bg-zinc-950 dark:border-zinc-800 ${isPast ? 'opacity-70' : 'hover:shadow-xl hover:shadow-zinc-200/50 dark:hover:shadow-none dark:hover:border-zinc-700'}`}>
+              <div key={event.id} className={`p-6 sm:p-8 bg-white border border-zinc-200 rounded-[24px] sm:rounded-[32px] transition-all relative overflow-hidden dark:bg-zinc-950 dark:border-zinc-800 ${isPast ? 'opacity-70' : 'hover:shadow-xl hover:shadow-zinc-200/50 dark:hover:shadow-none dark:hover:border-zinc-700'}`}>
                 
                 {/* Registration Status Badge */}
                 {isRegistered && !isPast && (
@@ -66,7 +68,7 @@ export default function EventsPage() {
                       </h2>
                       <div className="flex items-center gap-2 text-sm font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/10 px-3 py-1 rounded-lg w-fit">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                        {eventDate.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })} at {eventDate.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}
+                        {mounted ? `${eventDate.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })} at ${eventDate.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}` : ""}
                       </div>
                     </div>
                     {role === "admin" && (
@@ -85,7 +87,7 @@ export default function EventsPage() {
                   </p>
 
                   <div className="space-y-4">
-                    <div className="grid grid-cols-2 gap-4 text-sm text-zinc-500 dark:text-zinc-400">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-sm text-zinc-500 dark:text-zinc-400">
                       <div className="flex items-center gap-2">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
                         <span className="truncate">{event.location}</span>
@@ -96,7 +98,7 @@ export default function EventsPage() {
                       </div>
                     </div>
 
-                    <div className="pt-4 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between">
+                    <div className="pt-4 border-t border-zinc-100 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                       <div className="text-sm font-bold text-zinc-900 dark:text-zinc-50">
                         {event.registeredUsers.length} <span className="text-zinc-400 font-medium">Attending</span>
                       </div>
