@@ -61,7 +61,13 @@ const LoginPage = () => {
 
       if (res.ok) {
         login(data.email, data.role);
-        router.push("/dashboard");
+        if (data.role === "admin") {
+          router.push("/dashboard");
+        } else if (data.role === "teacher") {
+          router.push("/dashboard"); 
+        } else if (data.role === "student") {
+        router.push("/dashboard"); 
+        }
       } else {
         setErrors({ general: data.message || "Invalid email or password" });
       }
@@ -73,28 +79,28 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="flex min-h-[calc(100vh-64px)] items-center justify-center p-6 bg-zinc-50 dark:bg-black relative overflow-hidden">
+    <div className="flex min-h-[calc(100vh-64px)] items-center justify-center p-6 bg-bg-base relative overflow-hidden">
       {/* Background Decorative Elements */}
-      <div className="absolute top-0 right-1/2 translate-x-1/2 w-full h-full max-w-4xl opacity-30 pointer-events-none">
-        <div className="absolute top-1/2 right-1/4 w-96 h-96 bg-blue-500/20 rounded-full blur-[128px]"></div>
-        <div className="absolute bottom-1/2 left-1/4 w-96 h-96 bg-purple-500/20 rounded-full blur-[128px]"></div>
+      <div className="absolute top-0 right-1/2 translate-x-1/2 w-full h-full max-w-4xl opacity-40 pointer-events-none">
+        <div className="absolute top-1/2 right-1/4 w-96 h-96 bg-accent-primary/10 rounded-full blur-[128px]"></div>
+        <div className="absolute bottom-1/2 left-1/4 w-96 h-96 bg-accent-secondary/10 rounded-full blur-[128px]"></div>
       </div>
 
       <div className="w-full max-w-md z-10">
-        <div className="bg-white/80 backdrop-blur-xl border border-zinc-200 p-8 md:p-10 rounded-[40px] shadow-2xl shadow-zinc-200/50 dark:bg-zinc-950/80 dark:border-zinc-800 dark:shadow-none">
+        <div className="bg-bg-surface border border-border-subtle p-8 md:p-10 rounded-[32px] shadow-2xl">
           <div className="text-center mb-10">
-            <h2 className="text-4xl font-black text-zinc-900 dark:text-zinc-50 tracking-tighter mb-3">Welcome Back</h2>
-            <p className="text-zinc-500 dark:text-zinc-400 font-medium">Log in to your portal to continue</p>
+            <h2 className="text-4xl font-black text-text-primary tracking-tighter mb-3">Welcome Back</h2>
+            <p className="text-text-secondary font-medium">Log in to your portal to continue</p>
           </div>
           
           {registeredMsg && (
-            <div className="mb-6 p-4 text-sm font-semibold text-green-700 bg-green-50 border border-green-100 rounded-2xl dark:bg-green-900/10 dark:text-green-400 dark:border-green-900/20 animate-in fade-in slide-in-from-top-1">
+            <div className="mb-6 p-4 text-sm font-semibold text-status-approved-text bg-status-approved-bg border border-status-approved-border rounded-2xl animate-in fade-in slide-in-from-top-1">
               Registration successful! Please log in below.
             </div>
           )}
 
           {errors.general && (
-            <div className="mb-6 p-4 text-sm font-semibold text-red-600 bg-red-50 border border-red-100 rounded-2xl dark:bg-red-900/10 dark:text-red-400 dark:border-red-900/20">
+            <div className="mb-6 p-4 text-sm font-semibold text-status-rejected-text bg-status-rejected-bg border border-status-rejected-border rounded-2xl">
               {errors.general}
             </div>
           )}
@@ -120,8 +126,8 @@ const LoginPage = () => {
                 placeholder="Enter your password"
                 error={errors.password}
               />
-              <div className="flex justify-end pt-1">
-                <Link href="/forgot-password" className="text-xs font-bold text-blue-600 hover:text-blue-700 transition-colors">
+              <div className="flex justify-end pt-1.5">
+                <Link href="/forgot-password" className="text-xs font-bold text-accent-primary hover:underline hover:text-indigo-400 transition-colors">
                   Forgot Password?
                 </Link>
               </div>
@@ -139,10 +145,10 @@ const LoginPage = () => {
               ) : "Log In"}
             </Button>
 
-            <div className="text-center pt-6 mt-4 border-t border-zinc-100 dark:border-zinc-800">
-              <p className="text-sm text-zinc-500 dark:text-zinc-400 font-medium">
+            <div className="text-center pt-6 mt-4 border-t border-border-subtle">
+              <p className="text-sm text-text-secondary font-medium">
                 New to the system?{" "}
-                <Link href="/signup" className="text-blue-600 font-bold hover:text-blue-700 transition-colors">
+                <Link href="/signup" className="text-accent-primary font-bold hover:underline hover:text-indigo-400 transition-colors">
                   Create an account
                 </Link>
               </p>

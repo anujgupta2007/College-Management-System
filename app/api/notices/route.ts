@@ -26,8 +26,8 @@ export async function POST(req: Request) {
     }
 
     // केवल एडमिन नोटिस बना सकता है
-    if (authResult.decoded.role !== "admin") {
-      return NextResponse.json({ success: false, message: "Forbidden. Admins only." }, { status: 403 });
+    if (authResult.decoded.role !== "admin" && authResult.decoded.role !== "teacher") {
+      return NextResponse.json({ success: false, message: "Forbidden. Admins and Teachers only." }, { status: 403 });
     }
 
     await connectDB();
@@ -37,6 +37,8 @@ export async function POST(req: Request) {
     const title = formData.get("title") as string;
     const content = formData.get("content") as string;
     const file = formData.get("file") as File | null;
+    const author = formData.get("author") as string || "Admin";
+
 
     if (!title || !content) {
       return NextResponse.json({ success: false, message: "Title and Content are required" }, { status: 400 });
@@ -68,7 +70,7 @@ export async function POST(req: Request) {
       content,
       attachmentName: attachmentName || undefined,
       attachmentUrl: attachmentUrl || undefined,
-      author: "Admin", // या authResult.decoded से यूजर का नाम निकाल सकते हैं
+      author: author, // या authResult.decoded से यूजर का नाम निकाल सकते हैं
     });
 
     return NextResponse.json({ success: true, notice: newNotice }, { status: 201 });

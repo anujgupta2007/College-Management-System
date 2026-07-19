@@ -8,7 +8,7 @@ export async function POST(req: Request) {
     await connectDB();
 
     const body = await req.json();
-    const { name, email, password, role, adminSecret, ...extraFields } = body;
+    const { name, email, password, role, ...extraFields } = body;
 
     if (!name || !email || !password || !role) {
       return NextResponse.json(
@@ -17,23 +17,12 @@ export async function POST(req: Request) {
       );
     }
 
-    const validRoles = ["student", "teacher", "admin"];
+    const validRoles = ["student", "teacher"];
     if (!validRoles.includes(role)) {
       return NextResponse.json(
         { message: "Invalid role selected" },
         { status: 400 }
       );
-    }
-
-    // 🔥 SECURITY: Check for Admin Secret if role is admin
-    if (role === "admin") {
-      const serverSecret = process.env.ADMIN_SIGNUP_SECRET || "cms_admin_2026";
-      if (adminSecret !== serverSecret) {
-        return NextResponse.json(
-          { message: "Unauthorized: Invalid Admin Authorization Key" },
-          { status: 403 }
-        );
-      }
     }
 
     // Check if user already exists

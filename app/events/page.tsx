@@ -1,16 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-
 import { useEvent } from "@/context/EventContext";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
 import Button from "@/components/ui/Button";
 
 export default function EventsPage() {
-  const { events, deleteEvent, registerForEvent, unregisterFromEvent } = useEvent();
+  const { events, registerForEvent, unregisterFromEvent, deleteEvent } = useEvent();
   const { role, isLoggedIn, user, authLoading } = useAuth();
   const router = useRouter();
+
+  const [activeTab, setActiveTab] = useState<"upcoming" | "past">("upcoming");
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -24,117 +25,130 @@ export default function EventsPage() {
     return null;
   }
 
-  // Sort events by date
-  const sortedEvents = [...events].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+  // Filter events based on date
+  const now = Date.now();
+  const upcomingEvents = events.filter((event) => new Date(event.date).getTime() >= now);
+  const pastEvents = events.filter((event) => new Date(event.date).getTime() < now);
+  const displayedEvents = activeTab === "upcoming" ? upcomingEvents : pastEvents;
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-8 py-8 sm:py-12 mt-4 sm:mt-10">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 sm:mb-10">
-        <h1 className="text-3xl sm:text-4xl font-black tracking-tight">Events</h1>
+    <div className="max-w-6xl mx-auto px-4 sm:px-8 py-8 sm:py-16 mt-4 sm:mt-8">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 mb-10 w-full">
+        <div>
+          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-text-primary mb-1">Events</h1>
+          <p className="text-text-secondary text-sm font-medium">Coordinate, RSVP and explore campus events</p>
+        </div>
+        
         {role === "admin" && (
-          <Button onClick={() => router.push("/create-event")} className="rounded-full shadow-lg shadow-blue-500/20 w-full sm:w-auto">
+          <Button onClick={() => router.push("/create-event")} className="rounded-xl w-full sm:w-auto h-11 px-6 text-sm shrink-0">
             + New Event
           </Button>
         )}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {sortedEvents.length === 0 ? (
-          <div className="lg:col-span-2 p-10 text-center text-zinc-500 bg-zinc-50 rounded-[24px] sm:rounded-[32px] border border-zinc-200 dark:bg-zinc-900/50 dark:border-zinc-800 dark:text-zinc-400">
-            No upcoming events at the moment.
-          </div>
-        ) : (
-          sortedEvents.map((event) => {
-            const isRegistered = user ? event.registeredUsers.includes(user) : false;
-            const eventDate = new Date(event.date);
-            const isPast = eventDate.getTime() < Date.now();
-            
+      {/* Modern Slider Pill Tab Toggles */}
+      <div className="flex bg-bg-surface border border-border-subtle p-1 rounded-2xl w-full sm:w-fit gap-1 mb-8 shadow-sm">
+        <button 
+          onClick={() => setActiveTab("upcoming")}
+          className={`flex-1 sm:flex-none text-xs font-bold py-2.5 px-6 rounded-xl transition-all duration-200 cursor-pointer ${
+            activeTab === "upcoming" 
+              ? "bg-accent-primary/10 text-accent-primary border border-accent-primary/10 shadow-[0_0_10px_rgba(99,102,241,0.05)]" 
+              : "text-text-secondary hover:text-text-primary hover:bg-bg-surface-hover border border-transparent"
+          }`}
+        >
+          Upcoming Events
+        </button>
+        <button 
+          onClick={() => setActiveTab("past")}
+          className={`flex-1 sm:flex-none text-xs font-bold py-2.5 px-6 rounded-xl transition-all duration-200 cursor-pointer ${
+            activeTab === "past" 
+              ? "bg-accent-primary/10 text-accent-primary border border-accent-primary/10 shadow-[0_0_10px_rgba(99,102,241,0.05)]" 
+              : "text-text-secondary hover:text-text-primary hover:bg-bg-surface-hover border border-transparent"
+          }`}
+        >
+          Past Events
+        </button>
+      </div>
+
+      {/* Events Grid */}
+      {displayedEvents.length === 0 ? (
+        <div className="p-12 text-center text-text-secondary bg-bg-surface rounded-2xl border border-border-subtle shadow-sm">
+          No {activeTab} events found.
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {displayedEvents.map((event) => {
+            const isRegistered = event.registeredUsers?.includes(user || "") || false;
             return (
-              <div key={event.id} className={`p-6 sm:p-8 bg-white border border-zinc-200 rounded-[24px] sm:rounded-[32px] transition-all relative overflow-hidden dark:bg-zinc-950 dark:border-zinc-800 ${isPast ? 'opacity-70' : 'hover:shadow-xl hover:shadow-zinc-200/50 dark:hover:shadow-none dark:hover:border-zinc-700'}`}>
-                
-                {/* Registration Status Badge */}
-                {isRegistered && !isPast && (
-                  <div className="absolute top-0 right-0 bg-blue-500 text-white text-xs font-bold px-4 py-1 rounded-bl-xl">
-                    Registered
-                  </div>
-                )}
-                
-                {/* Content */}
-                <div className="flex flex-col h-full">
-                  <div className="flex justify-between items-start mb-4">
-                    <div>
-                      <h2 className="text-2xl font-bold tracking-tight mb-2 text-zinc-900 dark:text-zinc-50">
-                        {event.title}
-                      </h2>
-                      <div className="flex items-center gap-2 text-sm font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/10 px-3 py-1 rounded-lg w-fit">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                        {mounted ? `${eventDate.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })} at ${eventDate.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}` : ""}
-                      </div>
-                    </div>
+              <div 
+                key={event.id} 
+                className="flex flex-col justify-between p-6 bg-bg-surface border border-border-subtle rounded-2xl shadow-md transition-all duration-300 hover:border-zinc-700 min-h-[300px] overflow-hidden"
+              >
+                <div>
+                  <div className="flex justify-between items-start mb-4 gap-4">
+                    <h3 className="text-lg font-bold tracking-tight text-text-primary break-words line-clamp-2">
+                      {event.title}
+                    </h3>
                     {role === "admin" && (
                       <button 
                         onClick={() => deleteEvent(event.id)}
-                        className="text-red-500 hover:text-red-700 p-2 bg-red-50 rounded-full dark:bg-red-500/10 dark:hover:bg-red-500/20 transition-colors shrink-0 ml-4"
+                        className="text-status-rejected-text hover:bg-status-rejected-bg border border-transparent hover:border-status-rejected-border p-1.5 rounded-lg transition-all shrink-0"
                         title="Delete Event"
                       >
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>
                       </button>
                     )}
                   </div>
                   
-                  <p className="text-zinc-600 dark:text-zinc-400 mt-2 mb-6 flex-grow leading-relaxed">
+                  <p className="text-text-secondary text-sm mb-6 leading-relaxed line-clamp-3 break-words whitespace-pre-wrap">
                     {event.description}
                   </p>
+                </div>
 
-                  <div className="space-y-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-sm text-zinc-500 dark:text-zinc-400">
-                      <div className="flex items-center gap-2">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                        <span className="truncate">{event.location}</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-                        <span className="truncate">{event.organizer}</span>
-                      </div>
+                <div className="space-y-4 pt-4 border-t border-border-subtle">
+                  <div className="space-y-2 text-xs font-semibold text-text-secondary">
+                    {/* Date */}
+                    <div className="flex items-center gap-2">
+                      <svg className="shrink-0 text-text-tertiary" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+                      <span>{mounted ? new Date(event.date).toLocaleDateString(undefined, { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : ""}</span>
                     </div>
-
-                    <div className="pt-4 border-t border-zinc-100 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                      <div className="text-sm font-bold text-zinc-900 dark:text-zinc-50">
-                        {event.registeredUsers.length} <span className="text-zinc-400 font-medium">Attending</span>
-                      </div>
-                      
-                      {!isPast && (
-                        isRegistered ? (
-                          <Button 
-                            variant="secondary" 
-                            onClick={() => unregisterFromEvent(event.id, user!)}
-                            className="h-10 px-6 text-sm bg-zinc-100 border-none text-zinc-600 hover:text-red-600 hover:bg-red-50 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-red-900/20 dark:hover:text-red-400"
-                          >
-                            Cancel RSVP
-                          </Button>
-                        ) : (
-                          <Button 
-                            onClick={() => registerForEvent(event.id, user!)}
-                            className="h-10 px-6 text-sm rounded-xl font-bold"
-                          >
-                            RSVP Now
-                          </Button>
-                        )
-                      )}
-                      
-                      {isPast && (
-                        <span className="text-sm font-bold text-zinc-400 bg-zinc-100 px-4 py-2 rounded-xl dark:bg-zinc-900 dark:text-zinc-500">
-                          Event Passed
-                        </span>
-                      )}
+                    {/* Location */}
+                    <div className="flex items-center gap-2">
+                      <svg className="shrink-0 text-text-tertiary" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                      <span className="truncate max-w-[200px]" title={event.location}>{event.location}</span>
+                    </div>
+                    {/* Organizer */}
+                    <div className="flex items-center gap-2">
+                      <svg className="shrink-0 text-text-tertiary" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                      <span className="truncate max-w-[200px]" title={event.organizer}>{event.organizer}</span>
                     </div>
                   </div>
+
+                  {/* Soft Badge chip for attendance count */}
+                  <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 bg-accent-primary/10 text-accent-primary border border-accent-primary/15 rounded-lg">
+                    <svg className="shrink-0 w-3 h-3" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                    <span>{event.registeredUsers?.length || 0} Attending</span>
+                  </div>
+
+                  {/* RSVP button (Disable for past events) */}
+                  {activeTab === "upcoming" && (
+                    <button 
+                      onClick={() => isRegistered ? unregisterFromEvent(event.id, user || "") : registerForEvent(event.id, user || "")}
+                      className={`w-full py-3.5 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer text-center outline-none ${
+                        isRegistered 
+                          ? "bg-status-approved-bg text-status-approved-text border border-status-approved-border hover:bg-status-approved-bg/85" 
+                          : "bg-accent-primary hover:brightness-110 text-white shadow-md shadow-accent-primary/10"
+                      }`}
+                    >
+                      {isRegistered ? "✓ Attending (RSVPed)" : "+ RSVP for Event"}
+                    </button>
+                  )}
                 </div>
               </div>
             );
-          })
-        )}
-      </div>
+          })}
+        </div>
+      )}
     </div>
   );
 }

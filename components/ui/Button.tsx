@@ -5,17 +5,17 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   children: React.ReactNode;
 }
 
-const Button: React.FC<ButtonProps> = ({ variant = "primary", children, ...props }) => {
+const Button: React.FC<ButtonProps> = ({ variant = "primary", children, className = "", ...props }) => {
   const variants = {
-    primary: "bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200 shadow-xl shadow-zinc-950/10 dark:shadow-none",
-    secondary: "bg-white text-zinc-900 border border-zinc-200 hover:bg-zinc-50 dark:bg-zinc-900 dark:text-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-800",
-    danger: "bg-red-500 text-white hover:bg-red-600 shadow-lg shadow-red-500/20",
+    primary: "bg-gradient-to-r from-accent-primary to-accent-secondary text-white shadow-lg shadow-accent-primary/10 hover:shadow-accent-primary/25 hover:brightness-110 active:scale-[0.98] border border-transparent",
+    secondary: "bg-bg-surface hover:bg-bg-surface-hover border border-border-subtle text-text-primary active:bg-bg-surface-active",
+    danger: "bg-status-rejected-bg text-status-rejected-text border border-status-rejected-border hover:bg-red-500/10 active:bg-red-500/20 shadow-lg shadow-status-rejected-text/5",
   };
 
   return (
     <button
       {...props}
-      className={`inline-flex items-center justify-center rounded-2xl px-6 py-3 text-sm font-bold tracking-tight transition-all active:scale-95 focus:outline-none focus:ring-2 focus:ring-blue-500/20 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 ${variants[variant]}`}
+      className={`inline-flex items-center justify-center rounded-2xl px-6 py-3 text-sm font-semibold tracking-tight transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-accent-primary/25 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 ${variants[variant]} ${className}`}
     >
       {children}
     </button>

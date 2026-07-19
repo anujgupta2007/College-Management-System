@@ -18,8 +18,8 @@ export async function GET() {
 export async function POST(req: Request) {
   try {
     const authResult = await verifyAuth(req);
-    if (!authResult.success || !authResult.decoded || authResult.decoded.role !== "admin") {
-      return NextResponse.json({ success: false, message: "Unauthorized. Admins only." }, { status: 401 });
+    if (!authResult.success || !authResult.decoded || authResult.decoded.role !== "admin" && authResult.decoded.role !== "teacher") {
+      return NextResponse.json({ success: false, message: "Unauthorized. Admins and Teachers only." }, { status: 401 });
     }
 
     await connectDB();

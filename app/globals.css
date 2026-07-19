@@ -1,24 +1,105 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Color Palette (Layered Dark Theme) */
+  --bg-base: #09090b;
+  --bg-surface: #141417;
+  --bg-surface-hover: #1f1f23;
+  --bg-surface-active: #27272a;
+  
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-focus: rgba(59, 130, 246, 0.4);
+  
+  --text-primary: #f5f5f7;
+  --text-secondary: #a1a1aa;
+  --text-tertiary: #71717a;
+  
+  --accent-primary: #3b82f6;
+  --accent-secondary: #60a5fa;
+  
+  --status-pending-bg: rgba(245, 158, 11, 0.08);
+  --status-pending-border: rgba(245, 158, 11, 0.15);
+  --status-pending-text: #fbbf24;
+  
+  --status-approved-bg: rgba(16, 185, 129, 0.08);
+  --status-approved-border: rgba(16, 185, 129, 0.15);
+  --status-approved-text: #34d399;
+  
+  --status-rejected-bg: rgba(239, 68, 68, 0.08);
+  --status-rejected-border: rgba(239, 68, 68, 0.15);
+  --status-rejected-text: #f87171;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-}
+@theme {
+  /* Customize Colors in Tailwind v4 */
+  --color-bg-base: var(--bg-base);
+  --color-bg-surface: var(--bg-surface);
+  --color-bg-surface-hover: var(--bg-surface-hover);
+  --color-bg-surface-active: var(--bg-surface-active);
+  --color-border-subtle: var(--border-subtle);
+  
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-tertiary: var(--text-tertiary);
+  
+  --color-accent-primary: var(--accent-primary);
+  --color-accent-secondary: var(--accent-secondary);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-status-pending-bg: var(--status-pending-bg);
+  --color-status-pending-border: var(--status-pending-border);
+  --color-status-pending-text: var(--status-pending-text);
+
+  --color-status-approved-bg: var(--status-approved-bg);
+  --color-status-approved-border: var(--status-approved-border);
+  --color-status-approved-text: var(--status-approved-text);
+
+  --color-status-rejected-bg: var(--status-rejected-bg);
+  --color-status-rejected-border: var(--status-rejected-border);
+  --color-status-rejected-text: var(--status-rejected-text);
+  
+  /* Map zinc colors in dark mode to support current pages */
+  --color-black: var(--bg-base);
+  --color-zinc-950: var(--bg-surface);
+  --color-zinc-900: var(--bg-surface-hover);
+  --color-zinc-800: var(--border-subtle);
+  --color-zinc-700: var(--text-tertiary);
+  --color-zinc-600: var(--text-secondary);
+  --color-zinc-500: var(--text-secondary);
+  --color-zinc-400: var(--text-secondary);
+  --color-zinc-300: var(--text-primary);
+  --color-zinc-200: var(--border-subtle);
+  --color-zinc-100: var(--border-subtle);
+  --color-zinc-50: var(--bg-base);
+  
+  --color-blue-50: var(--bg-surface);
+  --color-blue-100: var(--border-subtle);
+  --color-blue-500: var(--accent-primary);
+  --color-blue-600: var(--accent-primary);
+  --color-purple-500: var(--accent-secondary);
+  --color-purple-600: var(--accent-secondary);
+  
+  /* Font Family override */
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+}
+
+/* Custom scrollbars for slick modern look */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-base);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--bg-surface-hover);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--bg-surface-active);
 }

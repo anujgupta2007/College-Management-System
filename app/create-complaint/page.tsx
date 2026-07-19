@@ -62,13 +62,13 @@ export default function CreateComplaintPage() {
         </Button>
       </div>
 
-      <div className="bg-white p-6 sm:p-8 border border-zinc-200 rounded-[24px] sm:rounded-[32px] dark:bg-zinc-950 dark:border-zinc-800 shadow-xl shadow-zinc-200/50 dark:shadow-none">
-        <p className="mb-8 text-zinc-500 dark:text-zinc-400">
+      <div className="bg-bg-surface p-6 sm:p-8 border border-border-subtle rounded-[24px] sm:rounded-[32px] shadow-xl">
+        <p className="mb-8 text-text-secondary">
           Please describe your issue clearly so the administration can resolve it as quickly as possible.
         </p>
 
         {error && (
-          <div className="mb-6 p-4 text-sm text-red-600 bg-red-50 border border-red-100 rounded-xl dark:bg-red-900/10 dark:text-red-400 dark:border-red-900/20">
+          <div className="mb-6 p-4 text-sm font-semibold text-status-rejected-text bg-status-rejected-bg border border-status-rejected-border rounded-2xl">
             {error}
           </div>
         )}
@@ -83,7 +83,7 @@ export default function CreateComplaintPage() {
           />
 
           <div>
-            <label htmlFor="description" className="block text-sm font-bold text-zinc-900 dark:text-zinc-50 mb-2">
+            <label htmlFor="description" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-2">
               Detailed Description
             </label>
             <textarea
@@ -91,11 +91,11 @@ export default function CreateComplaintPage() {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Provide as much detail as possible..."
-              className="w-full h-40 px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-2xl text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 transition-all dark:bg-zinc-900 dark:border-zinc-800 dark:text-zinc-50 dark:placeholder:text-zinc-600"
+              className="w-full h-40 px-4 py-3 bg-bg-surface border border-border-subtle rounded-2xl text-text-primary placeholder:text-text-tertiary focus:outline-none focus:ring-2 focus:ring-accent-primary/20 focus:border-accent-primary/60 transition-all"
             ></textarea>
           </div>
 
-          <Button type="submit" className="w-full h-14 rounded-2xl text-lg font-bold">
+          <Button type="submit" className="w-full h-14 rounded-2xl text-base font-bold">
             Submit Complaint
           </Button>
         </form>

@@ -88,7 +88,7 @@ const ProfileAvatar = () => {
       <div className="relative inline-block text-left" ref={containerRef}>
         <div
           onClick={() => setIsOpen(!isOpen)}
-          className="w-9 h-9 flex items-center justify-center rounded-full bg-blue-600 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 shadow-sm cursor-pointer hover:scale-105 hover:shadow-md transition-all duration-200 select-none overflow-hidden"
+          className="w-9 h-9 flex items-center justify-center rounded-full bg-gradient-to-br from-accent-primary to-accent-secondary border border-border-subtle shadow-md cursor-pointer hover:scale-[1.06] transition-all duration-200 select-none overflow-hidden ring-2 ring-accent-primary/20"
           aria-haspopup="true"
           aria-expanded={isOpen}
         >
@@ -99,7 +99,7 @@ const ProfileAvatar = () => {
               className="w-full h-full object-cover rounded-full"
             />
           ) : (
-            <span className="font-bold text-sm text-white dark:text-zinc-200">
+            <span className="font-bold text-sm text-text-primary">
               {firstLetter}
             </span>
           )}

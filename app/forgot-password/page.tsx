@@ -77,37 +77,37 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="flex min-h-[calc(100vh-64px)] items-center justify-center p-6 bg-zinc-50 dark:bg-black relative overflow-hidden">
+    <div className="flex min-h-[calc(100vh-64px)] items-center justify-center p-6 bg-bg-base relative overflow-hidden">
       {/* Background Decorative Elements */}
-      <div className="absolute top-0 right-1/2 translate-x-1/2 w-full h-full max-w-4xl opacity-30 pointer-events-none">
-        <div className="absolute top-1/2 right-1/4 w-96 h-96 bg-blue-500/20 rounded-full blur-[128px]"></div>
-        <div className="absolute bottom-1/2 left-1/4 w-96 h-96 bg-purple-500/20 rounded-full blur-[128px]"></div>
+      <div className="absolute top-0 right-1/2 translate-x-1/2 w-full h-full max-w-4xl opacity-40 pointer-events-none">
+        <div className="absolute top-1/2 right-1/4 w-96 h-96 bg-accent-primary/10 rounded-full blur-[128px]"></div>
+        <div className="absolute bottom-1/2 left-1/4 w-96 h-96 bg-accent-secondary/10 rounded-full blur-[128px]"></div>
       </div>
 
       <div className="w-full max-w-md z-10">
-        <div className="bg-white/80 backdrop-blur-xl border border-zinc-200 p-8 md:p-10 rounded-[40px] shadow-2xl shadow-zinc-200/50 dark:bg-zinc-950/80 dark:border-zinc-800 dark:shadow-none">
+        <div className="bg-bg-surface border border-border-subtle p-8 md:p-10 rounded-[32px] shadow-2xl">
           <div className="text-center mb-10">
-            <h2 className="text-4xl font-black text-zinc-900 dark:text-zinc-50 tracking-tighter mb-3">Reset Password</h2>
-            <p className="text-zinc-500 dark:text-zinc-400 font-medium">Verify your identity to reset password</p>
+            <h2 className="text-4xl font-black text-text-primary tracking-tighter mb-3">Reset Password</h2>
+            <p className="text-text-secondary font-medium">Verify your identity to reset password</p>
           </div>
 
           {error && (
-            <div className="mb-6 p-4 text-sm font-semibold text-red-600 bg-red-50 border border-red-100 rounded-2xl dark:bg-red-900/10 dark:text-red-400 dark:border-red-900/20">
+            <div className="mb-6 p-4 text-sm font-semibold text-status-rejected-text bg-status-rejected-bg border border-status-rejected-border rounded-2xl">
               {error}
             </div>
           )}
 
           {success && (
-            <div className="mb-6 p-4 text-sm font-semibold text-green-700 bg-green-50 border border-green-100 rounded-2xl dark:bg-green-900/10 dark:text-green-400 dark:border-green-900/20">
+            <div className="mb-6 p-4 text-sm font-semibold text-status-approved-text bg-status-approved-bg border border-status-approved-border rounded-2xl animate-in fade-in slide-in-from-top-1">
               Password reset successfully! Redirecting you to login...
             </div>
           )}
 
           <form className="space-y-6" onSubmit={handleReset}>
             {/* Role selection */}
-            <div>
-              <label className="block text-sm font-bold text-zinc-700 dark:text-zinc-300 mb-2">Select Your Role</label>
-              <div className="grid grid-cols-3 gap-2">
+            <div className="space-y-2">
+              <label className="text-xs font-semibold uppercase tracking-wider text-text-secondary">Select Your Role</label>
+              <div className="grid grid-cols-3 gap-2.5">
                 {["student", "teacher", "admin"].map((r) => (
                   <button
                     key={r}
@@ -116,10 +116,10 @@ export default function ForgotPasswordPage() {
                       setRole(r);
                       setVerificationValue("");
                     }}
-                    className={`py-2 px-3 text-xs font-bold capitalize rounded-xl border transition-all ${
+                    className={`py-2.5 px-3 text-xs font-bold capitalize rounded-xl border transition-all duration-200 ${
                       role === r
-                        ? "bg-blue-600 border-blue-600 text-white shadow-lg shadow-blue-500/20"
-                        : "bg-white border-zinc-200 text-zinc-600 hover:bg-zinc-50 dark:bg-zinc-900 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800"
+                        ? "bg-accent-primary/10 border-accent-primary text-accent-primary shadow-[0_0_15px_rgba(99,102,241,0.1)]"
+                        : "bg-bg-surface border-border-subtle text-text-secondary hover:border-zinc-700 hover:bg-bg-surface-hover"
                     }`}
                   >
                     {r}
@@ -172,10 +172,10 @@ export default function ForgotPasswordPage() {
               {isLoading ? "Resetting..." : "Reset Password"}
             </Button>
 
-            <div className="text-center pt-6 mt-4 border-t border-zinc-100 dark:border-zinc-800">
-              <p className="text-sm text-zinc-500 dark:text-zinc-400 font-medium">
+            <div className="text-center pt-6 mt-4 border-t border-border-subtle">
+              <p className="text-sm text-text-secondary font-medium">
                 Remember your password?{" "}
-                <Link href="/login" className="text-blue-600 font-bold hover:text-blue-700 transition-colors">
+                <Link href="/login" className="text-accent-primary font-bold hover:underline hover:text-indigo-400 transition-colors">
                   Go back to Login
                 </Link>
               </p>

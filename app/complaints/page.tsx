@@ -1,18 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-
-import { useComplaint, ComplaintStatus } from "@/context/ComplaintContext";
+import { useComplaint } from "@/context/ComplaintContext";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
 import Button from "@/components/ui/Button";
-
-const statusColors: Record<ComplaintStatus, string> = {
-  "Pending": "bg-yellow-50 text-yellow-700 border-yellow-200 dark:bg-yellow-900/10 dark:text-yellow-500 dark:border-yellow-900/30",
-  "In Progress": "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/10 dark:text-blue-500 dark:border-blue-900/30",
-  "Resolved": "bg-green-50 text-green-700 border-green-200 dark:bg-green-900/10 dark:text-green-500 dark:border-green-900/30",
-  "Rejected": "bg-red-50 text-red-700 border-red-200 dark:bg-red-900/10 dark:text-red-500 dark:border-red-900/30",
-};
 
 export default function ComplaintsPage() {
   const { complaints, updateStatus, deleteComplaint } = useComplaint();
@@ -31,94 +23,115 @@ export default function ComplaintsPage() {
     return null;
   }
 
-  // Filter complaints: admins see all, members see only theirs
-  const visibleComplaints = role === "admin" 
-    ? [...complaints].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-    : [...complaints].filter(c => c.userEmail === user).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  // Filter complaints based on role
+  const displayedComplaints = role === "admin" 
+    ? complaints 
+    : complaints.filter(c => c.userEmail === user);
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-8 py-8 sm:py-12 mt-4 sm:mt-10">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 sm:mb-10">
+    <div className="max-w-6xl mx-auto px-4 sm:px-8 py-8 sm:py-16 mt-4 sm:mt-8">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 mb-10 w-full">
         <div>
-          <h1 className="text-3xl sm:text-4xl font-black tracking-tight">{role === 'admin' ? 'Manage Complaints' : 'My Complaints'}</h1>
+          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-text-primary mb-1">Support Tickets</h1>
+          <p className="text-text-secondary text-sm font-medium">
+            {role === "admin" ? "Manage and resolve student/teacher complaints" : "Track your raised issues and support tickets"}
+          </p>
         </div>
         
         {role !== "admin" && (
-          <Button onClick={() => router.push("/create-complaint")} className="rounded-full shadow-lg shadow-blue-500/20 w-full sm:w-auto">
+          <Button onClick={() => router.push("/raise-complaint")} className="rounded-xl w-full sm:w-auto h-11 px-6 text-sm shrink-0">
             + Raise Complaint
           </Button>
         )}
       </div>
 
-      <div className="grid gap-6">
-        {visibleComplaints.length === 0 ? (
-          <div className="p-10 text-center text-zinc-500 bg-zinc-50 rounded-[24px] sm:rounded-[32px] border border-zinc-200 dark:bg-zinc-900/50 dark:border-zinc-800 dark:text-zinc-400">
-            No complaints found.
-          </div>
-        ) : (
-          visibleComplaints.map((complaint) => (
-            <div key={complaint.id} className="p-6 sm:p-8 bg-white border border-zinc-200 rounded-[24px] sm:rounded-[32px] transition-all hover:shadow-xl hover:shadow-zinc-200/50 dark:bg-zinc-950 dark:border-zinc-800 dark:hover:shadow-none dark:hover:border-zinc-700">
-              <div className="flex flex-col md:flex-row md:justify-between md:items-start mb-4 gap-4">
-                <div>
-                  <h2 className="text-xl font-bold tracking-tight mb-2 text-zinc-900 dark:text-zinc-50">
-                    {complaint.title}
-                  </h2>
-                  <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs font-bold text-zinc-400 uppercase tracking-wider">
-                    {role === "admin" && (
-                      <>
-                        <span className="text-zinc-500 dark:text-zinc-300">By {complaint.userEmail}</span>
-                        <span>•</span>
-                      </>
-                    )}
-                    <span>{mounted ? new Date(complaint.date).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : ""}</span>
-                  </div>
-                </div>
-                
-                <div className="flex items-center gap-3 self-start">
-                  <div className={`px-4 py-1.5 rounded-full text-xs font-bold border ${statusColors[complaint.status]}`}>
-                    {complaint.status}
-                  </div>
-                  
+      {displayedComplaints.length === 0 ? (
+        <div className="p-12 text-center text-text-secondary bg-bg-surface rounded-2xl border border-border-subtle shadow-sm">
+          No complaints reported yet.
+        </div>
+      ) : (
+        <div className="bg-bg-surface border border-border-subtle rounded-2xl overflow-hidden shadow-lg">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse min-w-[700px]">
+              <thead>
+                <tr className="border-b border-border-subtle bg-bg-surface-hover/30">
+                  <th className="text-[10px] font-bold text-text-tertiary uppercase tracking-wider px-6 py-4">Title</th>
+                  <th className="text-[10px] font-bold text-text-tertiary uppercase tracking-wider px-6 py-4">Description</th>
                   {role === "admin" && (
-                    <button 
-                      onClick={() => deleteComplaint(complaint.id)}
-                      className="text-red-500 hover:text-red-700 p-2 bg-red-50 rounded-full dark:bg-red-500/10 dark:hover:bg-red-500/20 transition-colors"
-                      title="Delete Complaint"
-                    >
-                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>
-                    </button>
+                    <th className="text-[10px] font-bold text-text-tertiary uppercase tracking-wider px-6 py-4">Raised By</th>
                   )}
-                </div>
-              </div>
-              
-              <p className="text-zinc-600 dark:text-zinc-400 mt-4 mb-6 leading-relaxed bg-zinc-50 p-4 rounded-xl dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800/50">
-                {complaint.description}
-              </p>
-
-              {role === "admin" && (
-                <div className="pt-4 border-t border-zinc-100 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
-                  <span className="text-sm font-semibold text-zinc-500 dark:text-zinc-400">Update Status:</span>
-                  <div className="flex flex-wrap gap-2">
-                    {(['Pending', 'In Progress', 'Resolved', 'Rejected'] as ComplaintStatus[]).map(s => (
-                      <button
-                        key={s}
-                        onClick={() => updateStatus(complaint.id, s)}
-                        className={`text-xs font-bold px-3 py-1.5 rounded-lg border transition-all ${
-                          complaint.status === s 
-                            ? 'bg-zinc-800 text-white border-zinc-800 dark:bg-zinc-200 dark:text-black dark:border-zinc-200 shadow-md' 
-                            : 'bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-50 dark:bg-zinc-900 dark:text-zinc-400 dark:border-zinc-800 dark:hover:bg-zinc-800'
-                        }`}
-                      >
-                        {s}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          ))
-        )}
-      </div>
+                  <th className="text-[10px] font-bold text-text-tertiary uppercase tracking-wider px-6 py-4">Status</th>
+                  <th className="text-[10px] font-bold text-text-tertiary uppercase tracking-wider px-6 py-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border-subtle">
+                {displayedComplaints.map((c) => (
+                  <tr key={c.id} className="hover:bg-bg-surface-hover/20 transition-all duration-150">
+                    <td className="px-6 py-4.5 text-sm font-bold text-text-primary break-all max-w-[200px]">
+                      {c.title}
+                    </td>
+                    <td className="px-6 py-4.5 text-sm font-medium text-text-secondary whitespace-pre-wrap break-all max-w-[320px]">
+                      {c.description}
+                    </td>
+                    {role === "admin" && (
+                      <td className="px-6 py-4.5 text-sm font-medium text-text-secondary break-all">
+                        {c.userEmail}
+                      </td>
+                    )}
+                     <td className="px-6 py-4.5">
+                      <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider border ${
+                        c.status === "Resolved" 
+                          ? "bg-status-approved-bg text-status-approved-text border-status-approved-border" 
+                          : c.status === "Pending"
+                            ? "bg-status-pending-bg text-status-pending-text border-status-pending-border"
+                            : "bg-status-rejected-bg text-status-rejected-text border-status-rejected-border"
+                      }`}>
+                        <span className={`w-1.5 h-1.5 rounded-full ${
+                          c.status === "Resolved" 
+                            ? "bg-status-approved-text" 
+                            : c.status === "Pending"
+                              ? "bg-status-pending-text"
+                              : "bg-status-rejected-text"
+                        }`}></span>
+                        {c.status}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4.5 text-right">
+                      <div className="flex items-center justify-end gap-2.5">
+                        {role === "admin" && c.status === "Pending" && (
+                          <>
+                            <button
+                              onClick={() => updateStatus(c.id, "Resolved")}
+                              className="px-3 py-1.5 text-xs font-bold rounded-lg border border-status-approved-border bg-status-approved-bg text-status-approved-text hover:bg-status-approved-text/10 transition-colors"
+                            >
+                              Approve
+                            </button>
+                            <button
+                              onClick={() => updateStatus(c.id, "Rejected")}
+                              className="px-3 py-1.5 text-xs font-bold rounded-lg border border-status-rejected-border bg-status-rejected-bg text-status-rejected-text hover:bg-status-rejected-text/10 transition-colors"
+                            >
+                              Reject
+                            </button>
+                          </>
+                        )}
+                        {(role === "admin" || c.userEmail === user) && (
+                          <button
+                            onClick={() => deleteComplaint(c.id)}
+                            className="p-1.5 rounded-lg border border-transparent hover:border-status-rejected-border text-status-rejected-text hover:bg-status-rejected-bg transition-colors"
+                            title="Delete Ticket"
+                          >
+                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

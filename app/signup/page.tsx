@@ -12,7 +12,7 @@ const signupSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters long"),
   email: z.string().email("Invalid email address"),
   password: z.string().min(6, "Password must be at least 6 characters long"),
-  role: z.enum(["student", "teacher", "admin"], {
+  role: z.enum(["student", "teacher"], {
     message: "Please select a valid role",
   }),
 });
@@ -24,6 +24,8 @@ const branchOptions = [
   { value: "electronics", label: "Electronics & Communication" },
   { value: "mechanical", label: "Mechanical Engineering" },
   { value: "civil", label: "Civil Engineering" },
+  { value: "other", label: "Other" }
+
 ];
 
 const designationOptions = [
@@ -33,6 +35,7 @@ const designationOptions = [
   { value: "professor", label: "Professor" },
   { value: "lecturer", label: "Lecturer" },
   { value: "hod", label: "Head of Department (HOD)" },
+  { value: "other", label: "Other" }
 ];
 
 const departmentOptions = [
@@ -43,6 +46,7 @@ const departmentOptions = [
   { value: "mechanical", label: "Mechanical Engineering" },
   { value: "civil", label: "Civil Engineering" },
   { value: "applied-sciences", label: "Applied Sciences & Humanities" },
+  { value: "other", label: "Other" }
 ];
 
 
@@ -50,14 +54,13 @@ const SignupPage = () => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState<"student" | "teacher" | "admin" | "">("");
+  const [role, setRole] = useState<"student" | "teacher" | "">("");
   
   // Role specific states
   const [studentId, setStudentId] = useState("");
   const [branch, setBranch] = useState("");
   const [department, setDepartment] = useState("");
   const [designation, setDesignation] = useState("");
-  const [adminSecret, setAdminSecret] = useState("");
 
   const [errors, setErrors] = useState<{
     name?: string;
@@ -68,7 +71,6 @@ const SignupPage = () => {
     branch?: string;
     department?: string;
     designation?: string;
-    adminSecret?: string;
     general?: string;
   }>({});
   
@@ -117,13 +119,7 @@ const SignupPage = () => {
         setIsLoading(false);
         return;
       }
-    } else if (role === "admin") {
-      if (!adminSecret) {
-        setErrors(prev => ({ ...prev, adminSecret: "Admin Secret Key is required" }));
-        setIsLoading(false);
-        return;
-      }
-    }
+    } 
 
     try {
       const payload = {
@@ -132,8 +128,7 @@ const SignupPage = () => {
         password,
         role,
         ...(role === "student" && { studentId, branch }),
-        ...(role === "teacher" && { department, designation }),
-        ...(role === "admin" && { adminSecret }),
+        ...(role === "teacher" && { department, designation })
       };
 
       const res = await fetch("/api/auth/signup", {
@@ -159,28 +154,41 @@ const SignupPage = () => {
   };
 
   const roles = [
-    { id: "student", label: "Student", icon: "🎓", desc: "Access courses & events" },
-    { id: "teacher", label: "Teacher", icon: "👨‍🏫", desc: "Manage classes & notices" },
-    { id: "admin", label: "Admin", icon: "🔐", desc: "System administration" },
+    { 
+      id: "student", 
+      label: "Student", 
+      icon: (
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"/></svg>
+      ), 
+      desc: "Access courses & events" 
+    },
+    { 
+      id: "teacher", 
+      label: "Teacher", 
+      icon: (
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      ), 
+      desc: "Manage classes & notices" 
+    }
   ] as const;
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-6 bg-zinc-50 dark:bg-black relative overflow-hidden py-12">
+    <div className="flex min-h-screen items-center justify-center p-6 bg-bg-base relative overflow-hidden py-12">
       {/* Background Decorative Elements */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full max-w-4xl opacity-30 pointer-events-none">
-        <div className="absolute top-1/4 left-0 w-72 h-72 bg-blue-400 rounded-full blur-[128px]"></div>
-        <div className="absolute bottom-1/4 right-0 w-72 h-72 bg-purple-400 rounded-full blur-[128px]"></div>
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full max-w-4xl opacity-40 pointer-events-none">
+        <div className="absolute top-1/4 left-0 w-80 h-80 bg-accent-primary/10 rounded-full blur-[120px]"></div>
+        <div className="absolute bottom-1/4 right-0 w-80 h-80 bg-accent-secondary/10 rounded-full blur-[120px]"></div>
       </div>
 
       <div className="w-full max-w-xl z-10 transition-all duration-500">
-        <div className="bg-white/80 backdrop-blur-xl border border-zinc-200 p-8 md:p-10 rounded-[40px] shadow-2xl shadow-zinc-200/50 dark:bg-zinc-950/80 dark:border-zinc-800 dark:shadow-none transition-all">
+        <div className="bg-bg-surface border border-border-subtle p-8 md:p-10 rounded-[32px] shadow-2xl transition-all">
           <div className="text-center mb-8">
-            <h2 className="text-4xl font-black text-zinc-900 dark:text-zinc-50 tracking-tighter mb-2">Create Account</h2>
-            <p className="text-zinc-500 dark:text-zinc-400 font-medium">Join our college management portal</p>
+            <h2 className="text-4xl font-black text-text-primary tracking-tighter mb-2">Create Account</h2>
+            <p className="text-text-secondary font-medium">Join our college management portal</p>
           </div>
           
           {errors.general && (
-            <div className="mb-6 p-4 text-sm font-semibold text-red-600 bg-red-50 border border-red-100 rounded-2xl dark:bg-red-900/10 dark:text-red-400 dark:border-red-900/20">
+            <div className="mb-6 p-4 text-sm font-semibold text-status-rejected-text bg-status-rejected-bg border border-status-rejected-border rounded-2xl">
               {errors.general}
             </div>
           )}
@@ -188,29 +196,41 @@ const SignupPage = () => {
           <form className="space-y-8" onSubmit={handleSignup}>
             {/* Visual Role Selector */}
             <div className="space-y-3">
-              <label className="text-sm font-bold tracking-tight text-zinc-800 dark:text-zinc-200 ml-1">
+              <label className="text-xs font-semibold uppercase tracking-wider text-text-secondary ml-1">
                 Select Your Role
               </label>
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-2 gap-3">
                 {roles.map((r) => (
                   <button
                     key={r.id}
                     type="button"
                     onClick={() => setRole(r.id)}
-                    className={`flex flex-col items-center justify-center p-4 rounded-[28px] border-2 transition-all duration-300 group ${
+                    className={`flex flex-col items-center justify-center p-5 rounded-2xl border transition-all duration-300 group relative ${
                       role === r.id
-                        ? "bg-blue-600 border-blue-600 text-white shadow-lg shadow-blue-500/30 scale-105"
-                        : "bg-white border-zinc-100 text-zinc-600 hover:border-zinc-200 hover:bg-zinc-50 dark:bg-zinc-900 dark:border-zinc-800 dark:text-zinc-400 dark:hover:border-zinc-700"
+                        ? "bg-accent-primary/10 border-accent-primary text-accent-primary shadow-[0_0_20px_rgba(99,102,241,0.15)] scale-105"
+                        : "bg-bg-surface border-border-subtle text-text-secondary hover:border-zinc-700 hover:bg-bg-surface-hover"
                     }`}
                   >
-                    <span className={`text-2xl mb-2 transition-transform duration-300 group-hover:scale-110 ${role === r.id ? "scale-110" : ""}`}>
+                    {role === r.id && (
+                      <div className="absolute top-2 right-2 bg-accent-primary text-white p-0.5 rounded-full animate-in zoom-in-50 duration-200">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                      </div>
+                    )}
+                    <span className={`mb-2.5 transition-transform duration-300 group-hover:scale-110 ${role === r.id ? "scale-110 text-accent-primary" : "text-text-tertiary group-hover:text-text-secondary"}`}>
                       {r.icon}
                     </span>
-                    <span className="text-xs font-bold uppercase tracking-wider">{r.label}</span>
+                    <span className="text-[10px] font-bold uppercase tracking-wider">{r.label}</span>
                   </button>
                 ))}
               </div>
-              {errors.role && <p className="text-xs font-medium text-red-500 mt-2 ml-1">{errors.role}</p>}
+              {errors.role && (
+                <p className="flex items-center gap-1.5 text-xs font-semibold text-status-rejected-text mt-1.5 ml-1 animate-in fade-in slide-in-from-top-1 duration-150">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" className="w-3.5 h-3.5 shrink-0">
+                    <path fillRule="evenodd" d="M8 15A7 7 0 1 0 8 1a7 7 0 0 0 0 14ZM8 4a.75.75 0 0 1 .75.75v3a.75.75 0 0 1-1.5 0v-3A.75.75 0 0 1 8 4Zm0 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z" clipRule="evenodd" />
+                  </svg>
+                  {errors.role}
+                </p>
+              )}
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -235,7 +255,7 @@ const SignupPage = () => {
             <div className="grid grid-cols-1 gap-5">
               {/* Conditional UI for Student */}
               {role === "student" && (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5 p-6 bg-blue-50/30 rounded-[32px] border border-blue-100 dark:bg-blue-900/10 dark:border-blue-900/20 animate-in fade-in zoom-in-95 duration-500">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5 p-6 bg-accent-primary/5 rounded-2xl border border-accent-primary/20 animate-in fade-in zoom-in-95 duration-300">
                   <Input
                     label="Student Roll No."
                     value={studentId}
@@ -255,38 +275,21 @@ const SignupPage = () => {
 
               {/* Conditional UI for Teacher */}
               {role === "teacher" && (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5 p-6 bg-purple-50/30 rounded-[32px] border border-purple-100 dark:bg-purple-900/10 dark:border-purple-900/20 animate-in fade-in zoom-in-95 duration-500">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5 p-6 bg-accent-secondary/5 rounded-2xl border border-accent-secondary/20 animate-in fade-in zoom-in-95 duration-300">
                   <Select
                     label="Department"
                     value={department}
                     onChange={(e) => setDepartment(e.target.value)}
-                   options={departmentOptions} 
+                    options={departmentOptions} 
                     error={errors.department}
                   />
                   <Select
                     label="Designation"
                     value={designation}
                     onChange={(e) => setDesignation(e.target.value)}
-                   options={designationOptions}
+                    options={designationOptions}
                     error={errors.designation}
                   />
-                </div>
-              )}
-
-              {/* Conditional UI for Admin (Security Key Required) */}
-              {role === "admin" && (
-                <div className="space-y-4 p-6 bg-red-50/30 rounded-[32px] border border-red-100 dark:bg-red-900/10 dark:border-red-900/20 animate-in fade-in zoom-in-95 duration-500">
-                  <Input
-                    label="Admin Secret Key"
-                    type="password"
-                    value={adminSecret}
-                    onChange={(e) => setAdminSecret(e.target.value)}
-                    placeholder="Enter special authorization key"
-                    error={errors.adminSecret}
-                  />
-                  <p className="text-[10px] text-red-500 font-bold uppercase tracking-wider px-2 opacity-70">
-                    ⚠ Restricted to official administrators
-                  </p>
                 </div>
               )}
 
@@ -300,7 +303,7 @@ const SignupPage = () => {
               />
             </div>
 
-            <Button type="submit" className="w-full h-16 text-lg mt-4 shadow-2xl shadow-blue-500/20 ring-4 ring-blue-500/5 group" disabled={isLoading}>
+            <Button type="submit" className="w-full h-14 text-base mt-4" disabled={isLoading}>
               {isLoading ? (
                 <span className="flex items-center gap-3">
                   <svg className="animate-spin h-5 w-5 text-current" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -312,15 +315,15 @@ const SignupPage = () => {
               ) : (
                 <span className="flex items-center gap-2">
                   Complete Registration
-                  <svg className="w-5 h-5 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                  <svg className="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
                 </span>
               )}
             </Button>
 
             <div className="text-center pt-4">
-              <p className="text-sm text-zinc-500 dark:text-zinc-400 font-medium italic">
+              <p className="text-sm text-text-secondary font-medium">
                 Already part of the system?{" "}
-                <Link href="/login" className="text-blue-600 font-bold hover:text-blue-700 transition-colors not-italic">
+                <Link href="/login" className="text-accent-primary font-bold hover:underline hover:text-indigo-400 transition-colors">
                   Sign in here
                 </Link>
               </p>

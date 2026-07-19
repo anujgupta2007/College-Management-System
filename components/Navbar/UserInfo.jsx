@@ -27,12 +27,12 @@ const UserInfo = () => {
       <div className="text-xs text-zinc-500 dark:text-zinc-400 break-all">
         {email}
       </div>
-      <div className="flex flex-wrap gap-2 items-center mt-1">
-        <span className="px-2 py-0.5 rounded-full text-[10px] uppercase font-bold tracking-wider bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400 border border-blue-100 dark:border-blue-900/50">
+      <div className="flex flex-wrap gap-2 items-center mt-1.5">
+        <span className="px-2.5 py-0.5 rounded-full text-[10px] uppercase font-bold tracking-wider bg-accent-primary/10 text-accent-primary border border-accent-primary/20">
           {role}
         </span>
         {department && (
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-700/50">
+          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-bg-surface-hover text-text-secondary border border-border-subtle">
             {department}
           </span>
         )}
