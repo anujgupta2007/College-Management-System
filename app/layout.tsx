@@ -7,6 +7,8 @@ import { NoticeProvider } from "@/context/NoticeContext";
 import { EventProvider } from "@/context/EventContext";
 import { ComplaintProvider } from "@/context/ComplaintContext";
 
+import { Toaster } from "react-hot-toast";
+
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
@@ -30,6 +32,21 @@ export default function RootLayout({
                 <main className="flex-1">
                    {children}
                 </main>
+                <Toaster 
+                  position="top-right" 
+                  toastOptions={{
+                    style: {
+                      background: '#18181b',
+                      color: '#fff',
+                      borderRadius: '16px',
+                      border: '1px solid rgba(255, 255, 255, 0.1)',
+                      fontSize: '14px',
+                      fontWeight: '600',
+                      padding: '12px 18px',
+                      boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5)'
+                    },
+                  }}
+                />
               </ComplaintProvider>
             </NoticeProvider>
           </EventProvider>

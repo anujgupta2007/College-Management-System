@@ -7,7 +7,7 @@ import { z } from "zod";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
-import { signupZodSchema } from "@/lib/validation";
+import { signupZodSchema, validateRollNumber } from "@/lib/validation";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 
 const branchOptions = [
@@ -107,8 +107,9 @@ const SignupPage = () => {
 
     // Role specific validation check before sending OTP
     if (role === "student") {
-      if (!studentId) {
-        setErrors(prev => ({ ...prev, studentId: "Student ID is required" }));
+      const rollError = validateRollNumber(studentId);
+      if (rollError) {
+        setErrors(prev => ({ ...prev, studentId: rollError }));
         return;
       }
       if (!branch) {
@@ -317,14 +318,20 @@ const SignupPage = () => {
               {/* Conditional UI for Student */}
               {role === "student" && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5 p-6 bg-accent-primary/5 rounded-2xl border border-accent-primary/20 animate-in fade-in zoom-in-95 duration-300">
-                  <Input
-                    label="Student Roll No."
-                    value={studentId}
-                    onChange={(e) => setStudentId(e.target.value)}
-                    placeholder="Ex. 2021CS101"
-                    disabled={otpSent}
-                    error={errors.studentId}
-                  />
+                  <div>
+                    <Input
+                      label="Student Roll No."
+                      value={studentId}
+                      onChange={(e) => setStudentId(e.target.value)}
+                      placeholder="Ex. 2021CS101"
+                      disabled={otpSent}
+                      error={errors.studentId}
+                    />
+                    <p className="text-[11px] text-text-tertiary mt-1.5 ml-1 font-medium">
+                      Must be 5–15 characters (letters & numbers only, no spaces or special characters).
+                    </p>
+                  </div>
+
                   <Select
                     label="Branch / Discipline"
                     value={branch}

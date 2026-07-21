@@ -2,6 +2,8 @@
 
 import React, { createContext, useState, useContext, useEffect } from "react";
 
+import { toast } from "react-hot-toast";
+
 export interface Notice {
   id: string;
   title: string;
@@ -69,9 +71,13 @@ export const NoticeProvider = ({ children }: { children: React.ReactNode }) => {
       const data = await res.json();
       if (data.success) {
         await fetchNotices(); // Refresh lists from DB
+        toast.success("Notice published successfully!");
+      } else {
+        toast.error(data.message || "Failed to publish notice.");
       }
     } catch (err) {
       console.error("Error adding notice:", err);
+      toast.error("Error publishing notice.");
     }
   };
 
@@ -83,9 +89,13 @@ export const NoticeProvider = ({ children }: { children: React.ReactNode }) => {
       const data = await res.json();
       if (data.success) {
         setNotices((prev) => prev.filter((notice) => notice.id !== id));
+        toast.success("Notice deleted successfully!");
+      } else {
+        toast.error(data.message || "Failed to delete notice.");
       }
     } catch (err) {
       console.error("Error deleting notice:", err);
+      toast.error("Error deleting notice.");
     }
   };
 

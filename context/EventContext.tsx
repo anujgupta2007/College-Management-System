@@ -2,6 +2,8 @@
 
 import React, { createContext, useState, useContext, useEffect } from "react";
 
+import { toast } from "react-hot-toast";
+
 export interface Event {
   id: string;
   title: string;
@@ -60,9 +62,13 @@ export const EventProvider = ({ children }: { children: React.ReactNode }) => {
       const data = await res.json();
       if (data.success) {
         await fetchEvents(); // Refresh lists from DB
+        toast.success("Event created successfully!");
+      } else {
+        toast.error(data.message || "Failed to create event.");
       }
     } catch (err) {
       console.error("Error adding event:", err);
+      toast.error("Error creating event.");
     }
   };
 
@@ -74,9 +80,13 @@ export const EventProvider = ({ children }: { children: React.ReactNode }) => {
       const data = await res.json();
       if (data.success) {
         setEvents((prev) => prev.filter((event) => event.id !== id));
+        toast.success("Event deleted successfully!");
+      } else {
+        toast.error(data.message || "Failed to delete event.");
       }
     } catch (err) {
       console.error("Error deleting event:", err);
+      toast.error("Error deleting event.");
     }
   };
 
@@ -94,9 +104,13 @@ export const EventProvider = ({ children }: { children: React.ReactNode }) => {
               : event
           )
         );
+        toast.success(data.message || "Event registration status updated!");
+      } else {
+        toast.error(data.message || "Registration failed.");
       }
     } catch (err) {
       console.error("Error registering/unregistering:", err);
+      toast.error("Error updating registration.");
     }
   };
 

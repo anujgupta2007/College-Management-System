@@ -59,7 +59,7 @@ export async function POST(req: Request) {
     // 3. Issue JWT Token
     const jwtSecret = process.env.JWT_SECRET || "fallback_secret_key";
     const token = jwt.sign(
-      { userId: user._id, email: user.email, role: user.role, name: user.name },
+      { id: user._id, userId: user._id, email: user.email, role: user.role, name: user.name },
       jwtSecret,
       { expiresIn: "7d" }
     );

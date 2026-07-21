@@ -5,6 +5,8 @@ export interface IComplaint extends Document {
   description: string;
   status: "Pending" | "In Progress" | "Resolved" | "Rejected";
   userEmail: string;
+  attachmentName?: string;
+  attachmentUrl?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -29,6 +31,14 @@ const complaintSchema = new Schema<IComplaint>(
       type: String,
       required: [true, "User email is required"],
       lowercase: true,
+    },
+    attachmentName: {
+      type: String,
+      required: false,
+    },
+    attachmentUrl: {
+      type: String,
+      required: false,
     },
   },
   {

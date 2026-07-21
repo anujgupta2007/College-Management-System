@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import connectDB from "@/lib/db";
 import User from "@/models/User";
 import Otp from "@/models/Otp";
-import { validateEmailFormat, validatePasswordStrength } from "@/lib/validation";
+import { validateEmailFormat, validatePasswordStrength, validateRollNumber } from "@/lib/validation";
 
 export async function POST(req: Request) {
   try {
@@ -71,11 +71,20 @@ export async function POST(req: Request) {
     }
 
     // 4. Role-specific validation
-    if (role === "student" && (!studentId || !branch)) {
-      return NextResponse.json(
-        { message: "Student ID and Branch are required for students" },
-        { status: 400 }
-      );
+    if (role === "student") {
+      const rollError = validateRollNumber(studentId);
+      if (rollError) {
+        return NextResponse.json(
+          { message: rollError },
+          { status: 400 }
+        );
+      }
+      if (!branch) {
+        return NextResponse.json(
+          { message: "Branch is required for students" },
+          { status: 400 }
+        );
+      }
     }
 
     if (role === "teacher" && (!department || !designation)) {

@@ -3,6 +3,8 @@
 import React, { createContext, useState, useContext, useEffect } from "react";
 import { useAuth } from "./AuthContext";
 
+import { toast } from "react-hot-toast";
+
 export type ComplaintStatus = 'Pending' | 'In Progress' | 'Resolved' | 'Rejected';
 
 export interface Complaint {
@@ -12,11 +14,13 @@ export interface Complaint {
   status: ComplaintStatus;
   userEmail: string;
   date: string;
+  attachmentName?: string;
+  attachmentUrl?: string;
 }
 
 interface ComplaintContextType {
   complaints: Complaint[];
-  addComplaint: (complaint: Omit<Complaint, "id" | "status" | "date">) => Promise<void>;
+  addComplaint: (complaint: Omit<Complaint, "id" | "status" | "date"> & { file?: File | null }) => Promise<void>;
   updateStatus: (id: string, status: ComplaintStatus) => Promise<void>;
   deleteComplaint: (id: string) => Promise<void>;
 }
@@ -39,6 +43,8 @@ export const ComplaintProvider = ({ children }: { children: React.ReactNode }) =
           status: c.status,
           userEmail: c.userEmail,
           date: c.createdAt || c.date,
+          attachmentName: c.attachmentName,
+          attachmentUrl: c.attachmentUrl,
         }));
         setComplaints(mapped);
       }
@@ -55,19 +61,48 @@ export const ComplaintProvider = ({ children }: { children: React.ReactNode }) =
     }
   }, [isLoggedIn]);
 
-  const addComplaint = async (complaint: Omit<Complaint, "id" | "status" | "date">) => {
+  const addComplaint = async (complaint: Omit<Complaint, "id" | "status" | "date"> & { file?: File | null }) => {
     try {
-      const res = await fetch("/api/complaints", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(complaint),
-      });
+      let res: Response;
+      if (complaint.file) {
+        const formData = new FormData();
+        formData.append("title", complaint.title);
+        formData.append("description", complaint.description);
+        formData.append("file", complaint.file);
+        res = await fetch("/api/complaints", {
+          method: "POST",
+          body: formData,
+        });
+      } else {
+        res = await fetch("/api/complaints", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(complaint),
+        });
+      }
+
       const data = await res.json();
-      if (data.success) {
-        await fetchComplaints(); // Refresh list from DB
+      if (data.success && data.complaint) {
+        const newComplaint: Complaint = {
+          id: data.complaint._id,
+          title: data.complaint.title,
+          description: data.complaint.description,
+          status: data.complaint.status || "Pending",
+          userEmail: data.complaint.userEmail,
+          date: data.complaint.createdAt || new Date().toISOString(),
+          attachmentName: data.complaint.attachmentName,
+          attachmentUrl: data.complaint.attachmentUrl,
+        };
+
+        // Real-time instant state update with Pending status (0ms delay)
+        setComplaints((prev) => [newComplaint, ...prev]);
+        toast.success("Complaint submitted successfully!");
+      } else {
+        toast.error(data.message || "Failed to submit complaint.");
       }
     } catch (err) {
       console.error("Error adding complaint:", err);
+      toast.error("Failed to submit complaint.");
     }
   };
 
@@ -83,9 +118,13 @@ export const ComplaintProvider = ({ children }: { children: React.ReactNode }) =
         setComplaints((prev) =>
           prev.map((c) => (c.id === id ? { ...c, status } : c))
         );
+        toast.success(`Status updated to ${status}`);
+      } else {
+        toast.error(data.message || "Failed to update status");
       }
     } catch (err) {
       console.error("Error updating status:", err);
+      toast.error("Failed to update status");
     }
   };
 
@@ -97,9 +136,13 @@ export const ComplaintProvider = ({ children }: { children: React.ReactNode }) =
       const data = await res.json();
       if (data.success) {
         setComplaints((prev) => prev.filter((c) => c.id !== id));
+        toast.success("Complaint deleted successfully");
+      } else {
+        toast.error(data.message || "Failed to delete complaint");
       }
     } catch (err) {
       console.error("Error deleting complaint:", err);
+      toast.error("Failed to delete complaint");
     }
   };
 

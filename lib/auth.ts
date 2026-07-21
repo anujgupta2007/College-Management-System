@@ -11,15 +11,22 @@ interface DecodedToken {
 }
 
 export const verifyAuth = async (req: Request) => {
- const cookieStore = await cookies();
+  const cookieStore = await cookies();
   const token = cookieStore.get('token')?.value;
   if (!token) {
     return { success: false, error: 'Not authorized to access this route, no token' };
   }
 
   try {
-    const decoded = jwt.verify(token, JWT_SECRET) as DecodedToken;
-    return { success: true, decoded };
+    const decoded = jwt.verify(token, JWT_SECRET) as any;
+    const userId = decoded.id || decoded.userId;
+    return { 
+      success: true, 
+      decoded: {
+        ...decoded,
+        id: userId,
+      } 
+    };
   } catch (error) {
     return { success: false, error: 'Not authorized to access this route, token failed' };
   }

@@ -45,3 +45,14 @@ export const signupZodSchema = z.object({
     message: "Please select a valid role",
   }),
 });
+
+export const ROLL_NUMBER_REGEX = /^[a-zA-Z0-9]{5,15}$/;
+
+export const validateRollNumber = (rollNo: string): string | null => {
+  if (!rollNo || !rollNo.trim()) return "Student Roll Number is required";
+  if (/\s/.test(rollNo)) return "Roll Number must not contain spaces";
+  if (rollNo.length < 5) return "Roll Number must be at least 5 characters long";
+  if (rollNo.length > 15) return "Roll Number cannot exceed 15 characters";
+  if (!/^[a-zA-Z0-9]+$/.test(rollNo)) return "Roll Number must contain only letters and numbers (no special characters)";
+  return null;
+};

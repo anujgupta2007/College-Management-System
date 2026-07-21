@@ -52,11 +52,12 @@ export default function ComplaintsPage() {
       ) : (
         <div className="bg-bg-surface border border-border-subtle rounded-2xl overflow-hidden shadow-lg">
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse min-w-[700px]">
+            <table className="w-full text-left border-collapse min-w-[750px]">
               <thead>
                 <tr className="border-b border-border-subtle bg-bg-surface-hover/30">
                   <th className="text-[10px] font-bold text-text-tertiary uppercase tracking-wider px-6 py-4">Title</th>
                   <th className="text-[10px] font-bold text-text-tertiary uppercase tracking-wider px-6 py-4">Description</th>
+                  <th className="text-[10px] font-bold text-text-tertiary uppercase tracking-wider px-6 py-4">Attachment</th>
                   {role === "admin" && (
                     <th className="text-[10px] font-bold text-text-tertiary uppercase tracking-wider px-6 py-4">Raised By</th>
                   )}
@@ -67,11 +68,42 @@ export default function ComplaintsPage() {
               <tbody className="divide-y divide-border-subtle">
                 {displayedComplaints.map((c) => (
                   <tr key={c.id} className="hover:bg-bg-surface-hover/20 transition-all duration-150">
-                    <td className="px-6 py-4.5 text-sm font-bold text-text-primary break-all max-w-[200px]">
+                    <td className="px-6 py-4.5 text-sm font-bold text-text-primary break-all max-w-[180px]">
                       {c.title}
                     </td>
-                    <td className="px-6 py-4.5 text-sm font-medium text-text-secondary whitespace-pre-wrap break-all max-w-[320px]">
+                    <td className="px-6 py-4.5 text-sm font-medium text-text-secondary whitespace-pre-wrap break-all max-w-[280px]">
                       {c.description}
+                    </td>
+                    <td className="px-6 py-4.5 text-xs font-medium">
+                      {c.attachmentUrl ? (
+                        <div className="flex items-center gap-2">
+                          {c.attachmentUrl.match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
+                            <a
+                              href={c.attachmentUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="group block relative shrink-0"
+                            >
+                              <img
+                                src={c.attachmentUrl}
+                                alt="Attachment"
+                                className="w-12 h-12 object-cover rounded-xl border border-border-subtle group-hover:scale-105 transition-transform"
+                              />
+                            </a>
+                          ) : (
+                            <a
+                              href={c.attachmentUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-accent-primary/10 text-accent-primary font-semibold hover:bg-accent-primary/20 transition-colors"
+                            >
+                              📎 {c.attachmentName || "View File"}
+                            </a>
+                          )}
+                        </div>
+                      ) : (
+                        <span className="text-text-tertiary italic">None</span>
+                      )}
                     </td>
                     {role === "admin" && (
                       <td className="px-6 py-4.5 text-sm font-medium text-text-secondary break-all">
