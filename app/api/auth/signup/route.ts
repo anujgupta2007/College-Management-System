@@ -1,55 +1,109 @@
-import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
-import User from "@/models/User";
+import { NextResponse } from "next/server";
 import connectDB from "@/lib/db";
+import User from "@/models/User";
+import Otp from "@/models/Otp";
+import { validateEmailFormat, validatePasswordStrength } from "@/lib/validation";
 
 export async function POST(req: Request) {
   try {
-    await connectDB();
-
     const body = await req.json();
-    const { name, email, password, role, ...extraFields } = body;
+    const { name, email, password, role, studentId, branch, department, designation, otp } = body;
 
+    // 1. Basic validation
     if (!name || !email || !password || !role) {
       return NextResponse.json(
-        { message: "All fields are required" },
+        { message: "Name, email, password, and role are required fields" },
         { status: 400 }
       );
     }
 
-    const validRoles = ["student", "teacher"];
-    if (!validRoles.includes(role)) {
+    const cleanEmail = email.toLowerCase().trim();
+
+    if (!validateEmailFormat(cleanEmail)) {
       return NextResponse.json(
-        { message: "Invalid role selected" },
+        { message: "Please provide a valid email address (e.g. user@example.com)" },
         { status: 400 }
       );
     }
 
-    // Check if user already exists
-    const existingUser = await User.findOne({ email });
+    const passwordError = validatePasswordStrength(password);
+    if (passwordError) {
+      return NextResponse.json(
+        { message: passwordError },
+        { status: 400 }
+      );
+    }
+
+    if (!otp) {
+      return NextResponse.json(
+        { message: "OTP code is required for email verification" },
+        { status: 400 }
+      );
+    }
+
+    await connectDB();
+
+    // 2. Check if user already exists
+    const existingUser = await User.findOne({ email: cleanEmail });
     if (existingUser) {
       return NextResponse.json(
         { message: "User with this email already exists" },
-        { status: 409 }
+        { status: 400 }
       );
     }
 
-    // Hash password
+    // 3. Verify OTP from DB
+    const storedOtpRecord = await Otp.findOne({ email: cleanEmail });
+
+    if (!storedOtpRecord) {
+      return NextResponse.json(
+        { message: "OTP has expired or was not requested. Please request a new OTP." },
+        { status: 400 }
+      );
+    }
+
+    if (storedOtpRecord.otp !== otp.trim()) {
+      return NextResponse.json(
+        { message: "Invalid OTP. Please enter the correct 6-digit code." },
+        { status: 400 }
+      );
+    }
+
+    // 4. Role-specific validation
+    if (role === "student" && (!studentId || !branch)) {
+      return NextResponse.json(
+        { message: "Student ID and Branch are required for students" },
+        { status: 400 }
+      );
+    }
+
+    if (role === "teacher" && (!department || !designation)) {
+      return NextResponse.json(
+        { message: "Department and Designation are required for teachers" },
+        { status: 400 }
+      );
+    }
+
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);
-
-    // Create user with all fields
+    // 5. Create new user
     const newUser = new User({
       name,
-      email,
-      password: hashedPassword,
+      email: cleanEmail,
+      password:hashedPassword,
       role,
-      ...extraFields,
+      studentId: role === "student" ? studentId : undefined,
+      branch: role === "student" ? branch : undefined,
+      department: role === "teacher" ? department : undefined,
+      designation: role === "teacher" ? designation : undefined,
     });
 
     await newUser.save();
 
-    // Convert to object and omit password before sending
+    // 6. Clean up verified OTP from database
+    await Otp.deleteMany({ email: cleanEmail });
+
     const userToReturn = newUser.toObject();
     delete userToReturn.password;
 
@@ -58,17 +112,9 @@ export async function POST(req: Request) {
       { status: 201 }
     );
   } catch (error: any) {
-    console.error("🔥 Signup Error Detail:", {
-      message: error.message,
-      stack: error.stack,
-      name: error.name
-    });
+    console.error("Signup error details:", error);
     return NextResponse.json(
-      { 
-        message: "Internal server error", 
-        error: error.message,
-        details: error.errors ? Object.keys(error.errors).map(k => error.errors[k].message) : null
-      },
+      { message: error.message || "Failed to register user" },
       { status: 500 }
     );
   }

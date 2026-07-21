@@ -4,6 +4,8 @@ export interface IUser extends Document {
   name: string;
   email: string;
   password?: string;
+  googleId?: string;
+  avatar?: string;
   role: "student" | "teacher" | "admin";
   studentId?: string; // For students
   branch?: string;    // For students
@@ -25,6 +27,7 @@ const userSchema = new Schema<IUser>(
       required: [true, "Email is required"],
       unique: true,
       lowercase: true,
+      trim: true,
       match: [
         /^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/,
         "Please provide a valid email address",
@@ -32,13 +35,21 @@ const userSchema = new Schema<IUser>(
     },
     password: {
       type: String,
-      required: [true, "Password is required"],
-      minlength: [6, "Password must be at least 6 characters long"],
+      required: false, // Optional for Google OAuth users
       select: false,
+    },
+    googleId: {
+      type: String,
+      required: false,
+    },
+    avatar: {
+      type: String,
+      required: false,
     },
     role: {
       type: String,
       enum: ["student", "teacher", "admin"],
+      default: "student",
       required: true,
     },
     // Student specific fields
@@ -53,8 +64,6 @@ const userSchema = new Schema<IUser>(
   }
 );
 
-// In Next.js, models can get cached with old schemas during development.
-// This ensures we always use the latest schema definition.
 if (mongoose.models && mongoose.models.User) {
   delete (mongoose as any).models.User;
 }

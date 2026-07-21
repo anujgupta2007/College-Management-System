@@ -1,21 +1,14 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { z } from "zod";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
-
-const signupSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters long"),
-  email: z.string().email("Invalid email address"),
-  password: z.string().min(6, "Password must be at least 6 characters long"),
-  role: z.enum(["student", "teacher"], {
-    message: "Please select a valid role",
-  }),
-});
+import { signupZodSchema } from "@/lib/validation";
+import GoogleSignInButton from "@/components/GoogleSignInButton";
 
 const branchOptions = [
   { value: "", label: "Select your branch" },
@@ -25,7 +18,6 @@ const branchOptions = [
   { value: "mechanical", label: "Mechanical Engineering" },
   { value: "civil", label: "Civil Engineering" },
   { value: "other", label: "Other" }
-
 ];
 
 const designationOptions = [
@@ -49,7 +41,6 @@ const departmentOptions = [
   { value: "other", label: "Other" }
 ];
 
-
 const SignupPage = () => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -62,6 +53,13 @@ const SignupPage = () => {
   const [department, setDepartment] = useState("");
   const [designation, setDesignation] = useState("");
 
+  // OTP States
+  const [otp, setOtp] = useState("");
+  const [otpSent, setOtpSent] = useState(false);
+  const [isSendingOtp, setIsSendingOtp] = useState(false);
+  const [otpSuccessMsg, setOtpSuccessMsg] = useState("");
+  const [timer, setTimer] = useState(0);
+
   const [errors, setErrors] = useState<{
     name?: string;
     email?: string;
@@ -71,18 +69,30 @@ const SignupPage = () => {
     branch?: string;
     department?: string;
     designation?: string;
+    otp?: string;
     general?: string;
   }>({});
   
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
 
-  const handleSignup = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrors({});
-    setIsLoading(true);
+  // Timer countdown for Resend OTP
+  useEffect(() => {
+    let interval: any = null;
+    if (timer > 0) {
+      interval = setInterval(() => setTimer((prev) => prev - 1), 1000);
+    } else {
+      clearInterval(interval);
+    }
+    return () => clearInterval(interval);
+  }, [timer]);
 
-    const result = signupSchema.safeParse({ name, email, password, role });
+  // Step 1: Send OTP to Email
+  const handleSendOtp = async () => {
+    setErrors({});
+    setOtpSuccessMsg("");
+
+    const result = signupZodSchema.safeParse({ name, email, password, role });
 
     if (!result.success) {
       const formattedErrors = result.error.flatten().fieldErrors;
@@ -92,34 +102,78 @@ const SignupPage = () => {
         password: formattedErrors.password?.[0],
         role: formattedErrors.role?.[0],
       });
-      setIsLoading(false);
       return;
     }
 
-    // Manual validation for role-specific fields
+    // Role specific validation check before sending OTP
     if (role === "student") {
       if (!studentId) {
         setErrors(prev => ({ ...prev, studentId: "Student ID is required" }));
-        setIsLoading(false);
         return;
       }
       if (!branch) {
         setErrors(prev => ({ ...prev, branch: "Branch is required" }));
-        setIsLoading(false);
         return;
       }
     } else if (role === "teacher") {
       if (!department) {
         setErrors(prev => ({ ...prev, department: "Department is required" }));
-        setIsLoading(false);
         return;
       }
       if (!designation) {
         setErrors(prev => ({ ...prev, designation: "Designation is required" }));
-        setIsLoading(false);
         return;
       }
-    } 
+    }
+
+    setIsSendingOtp(true);
+
+    try {
+      const res = await fetch("/api/auth/send-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+
+      const data = await res.json();
+
+      if (res.ok && data.success) {
+        setOtpSent(true);
+        setOtpSuccessMsg("6-digit OTP code has been sent to your email!");
+        setTimer(60); // 60s countdown for resend
+      } else {
+        setErrors({ general: data.message || "Failed to send OTP email." });
+      }
+    } catch (err) {
+      setErrors({ general: "Failed to connect to the server." });
+    } finally {
+      setIsSendingOtp(false);
+    }
+  };
+
+  // Step 2: Final Verification & Signup Submit
+  const handleSignup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrors({});
+
+    const result = signupZodSchema.safeParse({ name, email, password, role });
+    if (!result.success) {
+      const formattedErrors = result.error.flatten().fieldErrors;
+      setErrors({
+        name: formattedErrors.name?.[0],
+        email: formattedErrors.email?.[0],
+        password: formattedErrors.password?.[0],
+        role: formattedErrors.role?.[0],
+      });
+      return;
+    }
+
+    if (!otp || otp.length < 6) {
+      setErrors({ otp: "Please enter the valid 6-digit OTP" });
+      return;
+    }
+
+    setIsLoading(true);
 
     try {
       const payload = {
@@ -127,6 +181,7 @@ const SignupPage = () => {
         email,
         password,
         role,
+        otp,
         ...(role === "student" && { studentId, branch }),
         ...(role === "teacher" && { department, designation })
       };
@@ -193,6 +248,12 @@ const SignupPage = () => {
             </div>
           )}
 
+          {otpSuccessMsg && (
+            <div className="mb-6 p-4 text-sm font-semibold text-status-approved-text bg-status-approved-bg border border-status-approved-border rounded-2xl">
+              {otpSuccessMsg}
+            </div>
+          )}
+
           <form className="space-y-8" onSubmit={handleSignup}>
             {/* Visual Role Selector */}
             <div className="space-y-3">
@@ -205,11 +266,12 @@ const SignupPage = () => {
                     key={r.id}
                     type="button"
                     onClick={() => setRole(r.id)}
+                    disabled={otpSent}
                     className={`flex flex-col items-center justify-center p-5 rounded-2xl border transition-all duration-300 group relative ${
                       role === r.id
                         ? "bg-accent-primary/10 border-accent-primary text-accent-primary shadow-[0_0_20px_rgba(99,102,241,0.15)] scale-105"
                         : "bg-bg-surface border-border-subtle text-text-secondary hover:border-zinc-700 hover:bg-bg-surface-hover"
-                    }`}
+                    } ${otpSent ? "opacity-60 cursor-not-allowed" : ""}`}
                   >
                     {role === r.id && (
                       <div className="absolute top-2 right-2 bg-accent-primary text-white p-0.5 rounded-full animate-in zoom-in-50 duration-200">
@@ -224,10 +286,7 @@ const SignupPage = () => {
                 ))}
               </div>
               {errors.role && (
-                <p className="flex items-center gap-1.5 text-xs font-semibold text-status-rejected-text mt-1.5 ml-1 animate-in fade-in slide-in-from-top-1 duration-150">
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" className="w-3.5 h-3.5 shrink-0">
-                    <path fillRule="evenodd" d="M8 15A7 7 0 1 0 8 1a7 7 0 0 0 0 14ZM8 4a.75.75 0 0 1 .75.75v3a.75.75 0 0 1-1.5 0v-3A.75.75 0 0 1 8 4Zm0 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z" clipRule="evenodd" />
-                  </svg>
+                <p className="flex items-center gap-1.5 text-xs font-semibold text-status-rejected-text mt-1.5 ml-1">
                   {errors.role}
                 </p>
               )}
@@ -239,6 +298,7 @@ const SignupPage = () => {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Ex. Saurabh Jaiswal"
+                disabled={otpSent}
                 error={errors.name}
               />
 
@@ -248,6 +308,7 @@ const SignupPage = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="yourname@college.edu"
+                disabled={otpSent}
                 error={errors.email}
               />
             </div>
@@ -261,6 +322,7 @@ const SignupPage = () => {
                     value={studentId}
                     onChange={(e) => setStudentId(e.target.value)}
                     placeholder="Ex. 2021CS101"
+                    disabled={otpSent}
                     error={errors.studentId}
                   />
                   <Select
@@ -268,6 +330,7 @@ const SignupPage = () => {
                     value={branch}
                     onChange={(e) => setBranch(e.target.value)}
                     options={branchOptions} 
+                    disabled={otpSent}
                     error={errors.branch}
                   />
                 </div>
@@ -281,6 +344,7 @@ const SignupPage = () => {
                     value={department}
                     onChange={(e) => setDepartment(e.target.value)}
                     options={departmentOptions} 
+                    disabled={otpSent}
                     error={errors.department}
                   />
                   <Select
@@ -288,37 +352,112 @@ const SignupPage = () => {
                     value={designation}
                     onChange={(e) => setDesignation(e.target.value)}
                     options={designationOptions}
+                    disabled={otpSent}
                     error={errors.designation}
                   />
                 </div>
               )}
 
-              <Input
-                label="Secure Password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Choose a strong password"
-                error={errors.password}
-              />
+              <div>
+                <Input
+                  label="Secure Password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Choose a strong password"
+                  disabled={otpSent}
+                  error={errors.password}
+                />
+                <p className="text-[11px] text-text-tertiary mt-1 ml-1 font-medium">
+                  Must be 8+ characters with uppercase (A-Z), lowercase (a-z), number (0-9), special char (@#$%^&*!?), and no spaces.
+                </p>
+              </div>
+
+              {/* OTP Field - Appears when OTP is Sent */}
+              {otpSent && (
+                <div className="space-y-2 p-5 bg-accent-primary/10 rounded-2xl border border-accent-primary/30 animate-in fade-in zoom-in-95 duration-300">
+                  <Input
+                    label="Enter 6-Digit Email OTP"
+                    value={otp}
+                    onChange={(e) => setOtp(e.target.value)}
+                    placeholder="e.g. 482910"
+                    maxLength={6}
+                    error={errors.otp}
+                  />
+                  <div className="flex justify-between items-center pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setOtpSent(false)}
+                      className="text-xs text-text-secondary hover:text-text-primary underline font-medium"
+                    >
+                      Edit Info
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={timer > 0 || isSendingOtp}
+                      onClick={handleSendOtp}
+                      className="text-xs text-accent-primary font-bold hover:underline disabled:opacity-50 disabled:no-underline"
+                    >
+                      {timer > 0 ? `Resend OTP in ${timer}s` : "Resend OTP"}
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
 
-            <Button type="submit" className="w-full h-14 text-base mt-4" disabled={isLoading}>
-              {isLoading ? (
-                <span className="flex items-center gap-3">
-                  <svg className="animate-spin h-5 w-5 text-current" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                  </svg>
-                  Finalizing...
-                </span>
-              ) : (
-                <span className="flex items-center gap-2">
-                  Complete Registration
-                  <svg className="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                </span>
-              )}
-            </Button>
+            {/* Dynamic Button Action */}
+            {!otpSent ? (
+              <Button
+                type="button"
+                onClick={handleSendOtp}
+                className="w-full h-14 text-base mt-4"
+                disabled={isSendingOtp}
+              >
+                {isSendingOtp ? (
+                  <span className="flex items-center gap-3">
+                    <svg className="animate-spin h-5 w-5 text-current" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Sending Verification OTP...
+                  </span>
+                ) : (
+                  <span className="flex items-center gap-2">
+                    Send Verification OTP
+                    <svg className="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                  </span>
+                )}
+              </Button>
+            ) : (
+              <Button type="submit" className="w-full h-14 text-base mt-4" disabled={isLoading}>
+                {isLoading ? (
+                  <span className="flex items-center gap-3">
+                    <svg className="animate-spin h-5 w-5 text-current" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Verifying & Registering...
+                  </span>
+                ) : (
+                  <span className="flex items-center gap-2">
+                    Verify & Complete Registration
+                    <svg className="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                  </span>
+                )}
+              </Button>
+            )}
+
+            {!otpSent && (
+              <>
+                <div className="relative my-4 flex items-center justify-center">
+                  <div className="border-t border-border-subtle w-full"></div>
+                  <span className="bg-bg-surface px-3 text-xs text-text-tertiary uppercase font-bold absolute">OR</span>
+                </div>
+
+                <GoogleSignInButton role={role} onError={(msg) => setErrors({ general: msg })} />
+              </>
+            )}
 
             <div className="text-center pt-4">
               <p className="text-sm text-text-secondary font-medium">

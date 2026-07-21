@@ -18,9 +18,9 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
-
+    const cleanEmail = email.toLowerCase().trim();   
     // Checking if user exists in database and selected password for comparison
-    const user = await User.findOne({ email }).select("+password");
+    const user = await User.findOne({ email:cleanEmail }).select("+password");
 
     if (!user) {
       return NextResponse.json(

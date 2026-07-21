@@ -8,6 +8,8 @@ import { useAuth } from "@/context/AuthContext";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 
+import GoogleSignInButton from "@/components/GoogleSignInButton";
+
 const loginSchema = z.object({
   email: z.string().email("Invalid email address"),
   password: z.string().min(6, "Password must be at least 6 characters long"),
@@ -145,7 +147,14 @@ const LoginPage = () => {
               ) : "Log In"}
             </Button>
 
-            <div className="text-center pt-6 mt-4 border-t border-border-subtle">
+            <div className="relative my-4 flex items-center justify-center">
+              <div className="border-t border-border-subtle w-full"></div>
+              <span className="bg-bg-surface px-3 text-xs text-text-tertiary uppercase font-bold absolute">OR</span>
+            </div>
+
+            <GoogleSignInButton onError={(msg) => setErrors({ general: msg })} />
+
+            <div className="text-center pt-4 border-t border-border-subtle">
               <p className="text-sm text-text-secondary font-medium">
                 New to the system?{" "}
                 <Link href="/signup" className="text-accent-primary font-bold hover:underline hover:text-indigo-400 transition-colors">
