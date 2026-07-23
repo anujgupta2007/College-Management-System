@@ -8,7 +8,7 @@ import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
 import { signupZodSchema, validateRollNumber } from "@/lib/validation";
-import GoogleSignInButton from "@/components/GoogleSignInButton";
+// import GoogleSignInButton from "@/components/GoogleSignInButton";
 
 const branchOptions = [
   { value: "", label: "Select your branch" },
@@ -455,7 +455,7 @@ const SignupPage = () => {
               </Button>
             )}
 
-            {!otpSent && (
+            {/* {!otpSent && (
               <>
                 <div className="relative my-4 flex items-center justify-center">
                   <div className="border-t border-border-subtle w-full"></div>
@@ -464,7 +464,7 @@ const SignupPage = () => {
 
                 <GoogleSignInButton role={role} onError={(msg) => setErrors({ general: msg })} />
               </>
-            )}
+            )} */}
 
             <div className="text-center pt-4">
               <p className="text-sm text-text-secondary font-medium">
