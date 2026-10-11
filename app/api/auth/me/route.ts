@@ -19,7 +19,7 @@ export async function GET(req: Request) {
     // We get id from the verified JWT payload
     const userId = authResult.decoded.id;
     const user = await User.findById(userId).select('-password');
-
+    console.log(userId +" "+ user);
     if (!user) {
       return NextResponse.json(
         { success: false, message: 'User not found' },
