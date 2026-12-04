@@ -47,15 +47,15 @@ export default function Home() {
         </div>
         
         <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tighter leading-[1.05] text-text-primary break-words">
-          Seamlessly manage
+          Your Campus
           <br className="hidden md:inline" />
           <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent-primary to-accent-secondary">
-            {" "}every connection.
+            {" "}One Connected Platform.
           </span>
         </h1>
-        
+
         <p className="text-base sm:text-lg md:text-xl text-text-secondary max-w-2xl mx-auto leading-relaxed font-medium px-2 pt-2">
-          Ditch the Whatsapp group spam. Centralize notices, events, and complaints in one beautiful, high-performance platform.
+          A simple platform for students to stay updated with college notices, participate in events, and submit complaints online.
         </p>
         
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-8 w-full max-w-xs sm:max-w-none mx-auto">
